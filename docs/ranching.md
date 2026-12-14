@@ -81,7 +81,7 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 | 2 | Living blobs and ranch habitats | SpeciesConfig (diet, habitat, behaviour, gem, ability for all 64; hybrids inherit), HabitatConfig, RanchService (4 pens of 16, habitat change, auto-sort, RanchAction remote), BlobBehaviourService (energy, sleep, happiness from comfort), client BlobAnimator (wander, hop/glide/float, blink, sleep), RanchController panel, DataService v2. Installed and tested, place v33 | Done |
 | 3 | Blob Blaster and inventory tanks | CaptureService (BlobBlaster tool, BlasterSuck/BlasterFire/BlasterUnload remotes, server range checks), BlasterConfig, BlasterController (hold to suck, F/FIRE to shoot into the aimed pen, mobile buttons), BackpackService as the tank, upgrades renamed. Installed and tested, place v35 | Done |
 | 4 | Food, feeding, Blob Gems and the economy | FoodConfig, food gardens, FeedingService (cooldowns, favourite food gives double gems), GemService, gem sell point, EconomyService (70/15/15 targets) | Done (place v37) |
-| 5 | Fusion methods | Traditional (existing), Gem Fusion (research unlock), Advanced and Gen 6, mystery silhouettes, recipe hints, discovery animation | |
+| 5 | Fusion methods | Traditional (existing), Gem Fusion (research unlock), Advanced and Gen 6, mystery silhouettes, recipe hints, discovery animation | Done (place v39) |
 | 6 | Mutations, mastery and Nursery | MasteryService (levels 1-50, production bonus, cosmetics), mutation overlays, Nursery food costs and duplication limits | |
 | 7 | Island ecosystems | Biome food sources and resources, encyclopaedia Index, milestone rewards | |
 | 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | |
@@ -111,3 +111,13 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 - FeedingService: food bag (99 each), FeedPen/FeedAll pick favourite food first, garden harvest and crop change. Hunger ticks only while online.
 - IncomeService: passive income x (0.6 + 0.4 x happiness/100).
 - Save: snapshot gains `Feeding {Food, Beds}` and `Gems {Bag, Piles}`.
+
+## Phase 5 notes (done 14 Dec, place v39)
+- Code: `ranch/phase5/`. Screens: `ranch/screens/phase5-*.jpg`.
+- ResearchConfig + ResearchService (remote `ResearchAction`, saved as `Research {Done, Hints}`): Recipe Scanner, Gem Fusion, Efficient Reactor, Primordial Lab.
+- FusionService: `PreviewGem`/`GemFuse`/`GemOptions` (remote `GemFusion`), Gen 6 gate, reactor discount, `GetCost(player, species)`. History entries can carry `Gem = true`.
+- GemService: `GetCount`, `GetBag`, `Spend`.
+- FusionConfig: 3 Gen 6 Primordial recipes, `GenerationCost[6] = 1M`, `GetCost(rarity, generation)`. 2,096 species total.
+- DiscoveryService fires remote `Discovery` (hybrids, Epic+); DiscoveryController plays the animation.
+- FusionController: silhouette, 🔬 Research and 💡 Hint, 💎 Gem Fuse lists.
+- Test note: Studio's mouse tool clicks use viewport coordinates; aim at `WorldToScreenPoint` to pick blobs.

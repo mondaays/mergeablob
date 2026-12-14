@@ -21,3 +21,9 @@
 16. Every plot has a garden of 3 beds (carrot, apple, lettuce by default; R to change crop), growing every 20 s up to 12 each.
 17. Passive income now scales from 60% to 100% with blob happiness.
 18. Hunger only goes down while you are online, so nobody comes back to starving blobs.
+19. Gem Fusion: one blob + gems of another species makes exactly what fusing the two blobs would. Gems needed by the gem species' rarity (Common 10 up to Divine 140); the normal cash fusion cost still applies. The mutation of the blob is kept.
+20. Research lives in the Fusion Lab (🔬 button): Recipe Scanner $10K (hints half price), Gem Fusion $25K, Efficient Reactor $150K (fusions 25% cheaper), Primordial Lab $5M (needs Gem Fusion, unlocks Gen 6).
+21. Generation 6 = 3 Primordial recipes made from pairs of the Gen 5 blobs (Divine rarity, at least $1M to fuse). Their income is (parents) x2 because Gen 5 blobs already earn a lot; x8 gave one blob $345K/sec.
+22. 💡 Hints cost cash by the picked blob's generation ($500 for wild up to $500K for Gen 6) and point to a partner you've already found when possible. Hints are saved in the Research list.
+23. The fusion preview shows a small silhouette: black with "?" for an undiscovered result, coloured once you know it.
+24. The big NEW DISCOVERY animation plays for new hybrids and new Epic-or-rarer wild species only (common catches just get the usual banner). Tap to skip.
