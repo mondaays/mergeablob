@@ -6,8 +6,8 @@
 local EconomyConfig = {}
 
 -- Players and plots
-EconomyConfig.MaxPlayers = 6 -- also set Game Settings > Places > Max Players to 6
-EconomyConfig.PlotCount = 6
+EconomyConfig.MaxPlayers = 8 -- also set Max Players to 8 on Creator Hub before launch
+EconomyConfig.PlotCount = 8
 
 -- New player
 EconomyConfig.StartingCash = 100

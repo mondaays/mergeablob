@@ -65,7 +65,7 @@ You can run Step 1 again safely. It **never overwrites** a script that already e
 1. Open `2_GenerateMap_CommandBar.lua`, select all and copy.
 2. Click in the **Command Bar**, paste and press **Enter**. It takes a second or two.
 3. In **Output** you should see:
-   `[Merge a Blob map] Done! Built 6 plots with 64 slots each (16 unlocked), ... parts total.`
+   `[Merge a Blob map] Done! Built 8 plots with 64 slots each (16 unlocked), ... parts total.`
 
 The script removes the template's grey Baseplate and its SpawnLocation, because the map brings its own. Everything it builds goes into **Workspace > Map**. Running it again deletes the old Map and builds a new one. **Ctrl+Z** (Cmd+Z) undoes it.
 
@@ -84,7 +84,7 @@ The script removes the template's grey Baseplate and its SpawnLocation, because 
 - [ ] Explorer shows the folders from the tree in Step 1.
 - [ ] Double-click `BlobConfig`. It lists 15 blobs, from Basic Blob ($1) to God Blob ($4,782,969).
 - [ ] Workspace has a `Map` folder with `Ground`, `Plots`, `Center` and `Decorations` inside.
-- [ ] `Map > Plots` has `Plot1` to `Plot6`.
+- [ ] `Map > Plots` has `Plot1` to `Plot8`.
 - [ ] Open `Plot1 > Slots`. It has `Slot_01` to `Slot_64`.
 - [ ] Click `Slot_01` and look at **Properties > Attributes**: `Unlocked` is ticked. `Slot_17` has it unticked.
 - [ ] In the 3D view, each plot has 2 bright rows of slots (16 unlocked) and 6 faded grey rows (locked).
@@ -96,7 +96,7 @@ The script removes the template's grey Baseplate and its SpawnLocation, because 
 
 - [ ] You spawn in the middle, near the giant blob.
 - [ ] Output shows (green or white text, no orange warnings):
-  - `[Merge a Blob] Phase 1 OK: 15 blob levels, 5 mutations, 6 plots with 16/64 slots. Top blob: God Blob ($4782969/sec).`
+  - `[Merge a Blob] Phase 1 OK: 15 blob levels, 5 mutations, 8 plots with 16/64 slots. Top blob: God Blob ($4782969/sec).`
   - `[Merge a Blob] Client ready. It can see 15 blob levels.`
   - `[Merge a Blob] <your name> joined. Plots and blobs arrive in Phase 2.`
 - [ ] You can walk along the paths into every plot through the gap in its front fence.
@@ -114,12 +114,12 @@ The script removes the template's grey Baseplate and its SpawnLocation, because 
 | Nothing happens when you press Enter | Click inside the Command Bar first. Make sure you pasted the **whole** file, from the first `--[[` to the last line. |
 | `Stop the playtest first` | You were in Play mode. Press Stop, then run the script again. |
 | Red error mentioning `Source` or `UpdateSourceAsync` | Collaborative editing (Team Create) may be blocking it. Create the scripts by hand: add the ModuleScript, Script or LocalScript in the place shown in the tree, name it exactly as shown, and paste in the matching file (`BlobConfig.lua` and so on). |
-| `Set Max Players to 6 yourself` | Not an error. After publishing, open **Home > Game Settings > Places**, click the place and set Max Players to 6. |
+| `Set Max Players to 8 yourself` | Not an error. Studio won't let scripts change it. Before launch, set Max Players to 8 on Creator Hub (your place > Configure). |
 | `PROBLEM: Workspace > Map is missing` in Play mode | Run Step 2 in edit mode, then press Play again. |
 | `PROBLEM: Found 0 plots` or a slot count is wrong | Someone renamed or moved things inside `Map`. Run Step 2 again. |
 | `Infinite yield possible on ... Shared` | Step 1 hasn't been run in this place, or `Shared` was renamed. Run Step 1. |
 | Spawn happens somewhere odd | There is another SpawnLocation in Workspace (for example from a toolbox model). Delete it, or keep only the one in `Map > Center`. |
-| Studio feels slow | The map has about 1,200 simple parts, which is normal. Close other places, or lower Studio's graphics quality in Studio Settings. |
+| Studio feels slow | The map has about 1,500 simple parts, which is normal. Close other places, or lower Studio's graphics quality in Studio Settings. |
 | You edited a config and want the default back | Delete that ModuleScript and run Step 1 again. Only the missing script is recreated. |
 
 ---

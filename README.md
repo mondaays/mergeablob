@@ -5,7 +5,7 @@ A Roblox merge simulator built in Roblox Studio with Luau. Players buy cute blob
 ## Key numbers
 
 - 15 blob levels, from Basic Blob ($1/sec) to God Blob ($4,782,969/sec). Each level earns 3x the one before.
-- 6 players and 6 plots per server.
+- 8 players and 8 plots per server (Max Players is set on Creator Hub at the very end).
 - Each plot starts with 16 slots and expands to 32, 48 and 64.
 - New players start with $100 and two Level 1 blobs. A Level 1 blob costs $50.
 - Mutations on merge: Normal 90% (1x), Shiny 6% (2x), Golden 3% (5x), Glitched 0.9% (10x), Corrupted 0.1% (25x).
@@ -17,7 +17,7 @@ Each phase is confirmed working in Studio before the next one starts.
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Folder structure and map generation | Installed in Studio and Play-tested (place version 5) |
+| 1 | Folder structure and map generation | Installed in Studio and Play-tested with 8 plots |
 | 2 | Plot ownership, blob models and blob spawning | Not started |
 | 3 | Cash, purchasing, merging and passive income | Not started |
 | 4 | Main UI and mobile controls | Not started |
@@ -39,7 +39,7 @@ ReplicatedStorage/Remotes/       RemoteEvents (Phase 2+)
 ServerScriptService/Server/      GameServer (Script), Services/
 ServerStorage/BlobAssets/
 StarterPlayerScripts/Client/     ClientMain (LocalScript), Controllers/
-Workspace/Map/                   Ground, Plots (Plot1-6), Center, Decorations
+Workspace/Map/                   Ground, Plots (Plot1-8), Center, Decorations
 ```
 
 Plots carry attributes `PlotId`, `OwnerUserId`, `Capacity` and `MaxCapacity`. Slots `Slot_01`–`Slot_64` carry `SlotIndex`, `Tier`, `Unlocked` and `Occupied`, and unlock in rows of 16.

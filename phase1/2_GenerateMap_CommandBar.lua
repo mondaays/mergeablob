@@ -6,7 +6,7 @@
 
 	What it builds (everything lives in Workspace > Map):
 	  Ground      grass, central plaza and paths
-	  Plots       Plot1..Plot6, each with 64 slots (16 unlocked), sign, buy pad, expand pad, fences
+	  Plots       Plot1..Plot8, each with 64 slots (16 unlocked), sign, buy pad, expand pad, fences
 	  Center      spawn, blob shop, rebirth portal, leaderboard board, giant blob
 	  Decorations trees and giant decorative blobs
 ]]
@@ -18,8 +18,8 @@ local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local TAG = "[Merge a Blob map]"
 
 -- Layout settings (studs). Match EconomyConfig if you change slot counts.
-local PLOT_COUNT = 6
-local PLOT_RADIUS = 150 -- distance from map centre to each plot centre
+local PLOT_COUNT = 8
+local PLOT_RADIUS = 180 -- distance from map centre to each plot centre
 local PLOT_WIDTH = 84
 local PLOT_DEPTH = 96
 local SLOT_COLUMNS = 8
@@ -30,7 +30,7 @@ local STARTING_SLOTS = 16
 local SLOTS_PER_TIER = 16
 local BLOB_PRICE = 50
 local PLAZA_RADIUS = 60
-local GROUND_SIZE = 560
+local GROUND_SIZE = 640
 
 local PLOT_COLORS = {
 	Color3.fromRGB(255, 110, 110), -- red
@@ -39,6 +39,8 @@ local PLOT_COLORS = {
 	Color3.fromRGB(110, 220, 110), -- green
 	Color3.fromRGB(90, 170, 255), -- blue
 	Color3.fromRGB(190, 120, 255), -- purple
+	Color3.fromRGB(255, 130, 200), -- pink
+	Color3.fromRGB(70, 210, 200), -- teal
 }
 
 local rng = Random.new(2026) -- fixed seed: same map every time
@@ -487,8 +489,8 @@ local function centrePoint(angleDeg: number, radius: number, y: number): CFrame
 	return CFrame.lookAt(pos, Vector3.new(0, y, 0))
 end
 
--- Spawn (between two paths)
-local spawnCF = centrePoint(90, 32, 1.5)
+-- Spawn (between two paths; paths run every 45 degrees)
+local spawnCF = centrePoint(67.5, 32, 1.5)
 local spawn = part({
 	ClassName = "SpawnLocation",
 	Name = "SpawnLocation",
@@ -508,7 +510,7 @@ makeBlob("GiantBlob", centerFolder, CFrame.lookAt(giantPos, Vector3.new(spawnCF.
 -- Blob shop
 do
 	local shop = model("BlobShop", centerFolder)
-	local cf = centrePoint(30, 44, 1)
+	local cf = centrePoint(22.5, 44, 1)
 	local function at(x: number, y: number, z: number): CFrame
 		return cf * CFrame.new(x, y, z)
 	end
@@ -554,7 +556,7 @@ end
 -- Rebirth portal
 do
 	local portal = model("RebirthPortal", centerFolder)
-	local cf = centrePoint(150, 44, 1)
+	local cf = centrePoint(157.5, 44, 1)
 	disc("Platform", portal, cf.Position + Vector3.new(0, 0.5, 0), 26, 1, Color3.fromRGB(90, 60, 140))
 	local ringRadius = 10
 	local ringCentre = cf * CFrame.new(0, ringRadius + 3, 0)
@@ -602,7 +604,7 @@ end
 -- Global leaderboard
 do
 	local board = model("GlobalLeaderboard", centerFolder)
-	local cf = centrePoint(270, 44, 1)
+	local cf = centrePoint(247.5, 44, 1)
 	for _, x in { -11, 11 } do
 		part({ Name = "Post", Size = Vector3.new(1.5, 20, 1.5), CFrame = cf * CFrame.new(x, 10, 0.8), Color = Color3.fromRGB(80, 80, 100), Parent = board })
 	end
@@ -654,7 +656,7 @@ end
 for i = 1, PLOT_COUNT do
 	-- Clusters of trees in the gaps between plots
 	local gapAngle = math.rad((i - 0.5) * 360 / PLOT_COUNT)
-	for _, radius in { 105, 140, 175, 210 } do
+	for _, radius in { 120, 165, 205, 245 } do
 		local jitter = Vector3.new(rng:NextNumber(-6, 6), 0, rng:NextNumber(-6, 6))
 		local pos = Vector3.new(math.cos(gapAngle), 0, math.sin(gapAngle)) * radius + jitter
 		makeTree(decorFolder, pos, rng:NextNumber(0.9, 1.4))
@@ -662,8 +664,8 @@ for i = 1, PLOT_COUNT do
 	-- Outer ring of trees behind each plot
 	local plotAngle = math.rad((i - 1) * 360 / PLOT_COUNT)
 	for k = -2, 2 do
-		local a = plotAngle + math.rad(k * 9)
-		local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(228, 250)
+		local a = plotAngle + math.rad(k * 7)
+		local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(262, 292)
 		makeTree(decorFolder, pos, rng:NextNumber(1, 1.6))
 	end
 end
@@ -677,7 +679,7 @@ local giantColors = {
 for i, color in giantColors do
 	local a = math.rad((2 * i - 1.5) * 360 / PLOT_COUNT)
 	local size = 12
-	local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * 122 + Vector3.new(0, size / 2 - 0.5, 0)
+	local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * 142 + Vector3.new(0, size / 2 - 0.5, 0)
 	makeBlob("GiantDecorBlob", decorFolder, CFrame.lookAt(pos, Vector3.new(0, pos.Y, 0)), size, color)
 end
 

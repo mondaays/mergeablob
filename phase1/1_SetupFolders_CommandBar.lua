@@ -178,8 +178,8 @@ makeScript(shared, "ModuleScript", "EconomyConfig", [==[
 local EconomyConfig = {}
 
 -- Players and plots
-EconomyConfig.MaxPlayers = 6 -- also set Game Settings > Places > Max Players to 6
-EconomyConfig.PlotCount = 6
+EconomyConfig.MaxPlayers = 8 -- also set Max Players to 8 on Creator Hub before launch
+EconomyConfig.PlotCount = 8
 
 -- New player
 EconomyConfig.StartingCash = 100
@@ -419,11 +419,11 @@ local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
 print("[Merge a Blob] Client ready. It can see " .. #BlobConfig.Levels .. " blob levels.")
 ]==])
 
--- Six players per server (Studio may not allow this from a script; Game Settings works too)
+-- Eight players per server (Studio may not allow this from a script; Game Settings works too)
 if not pcall(function()
-	Players.MaxPlayers = 6
+	Players.MaxPlayers = 8
 end) then
-	print(TAG, "Set Max Players to 6 yourself: Home > Game Settings > Places (after publishing).")
+	print(TAG, "Set Max Players to 8 yourself on Creator Hub before launch.")
 end
 
 if recording then
