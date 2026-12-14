@@ -5,7 +5,7 @@ The person's open-world island brief, built in sub-steps. Phase 9 (Index UI) is 
 | Step | What | Status |
 |---|---|---|
 | 1 | Island terrain, coastline, elevation and biome layout | Installed and Play-tested (place v20) |
-| 2 | Blob Meadows and the player sanctuaries | Next |
+| 2 | Blob Meadows and the player sanctuaries | Installed and Play-tested (place v22) |
 | 3 | Natural pathways and remaining biome terrain | Paths and base terrain done in step 1; landmarks next |
 | 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Not started (temporary seal gates in place) |
 | 5 | Biome-specific wild blob spawning | Spawning already uses the new terrain; spawn points/nests next |
@@ -44,3 +44,11 @@ Studio caches required modules in the command bar: after editing a module, repla
 - 4 of 4 spawn attempts succeeded in every biome, at believable heights (Meadows ~4, Coral ~0, Cosmic 150+).
 - Teleporting into locked Jungle sent the player home; unlocked Fruit Paradise was allowed and the biome label showed it.
 - No errors in Output.
+
+## Step 2: Blob Meadows and sanctuary (place v22)
+- MeadowsBuilder (ServerStorage.WorldTools): paths from the plaza to every biome, 4 ponds and a waterfall, trees, boulders, mushrooms, flowers, signposts.
+- Sanctuary buildings: Fusion Lab dome, Blob Nursery egg hut, Upgrade Shop (was Blob Shop), Travel Gate (fast travel, coming in step 7), How to Play board, global leaderboard.
+- MeadowsController (client) opens the Nursery and Upgrade windows from their prompts. LeaderboardService keeps the top collectors in an OrderedDataStore.
+
+## Fusion fix: mutations carry over (fusionfix/FusionService.lua)
+A fused blob keeps the best mutation of its two parents. The fusion roll can upgrade it, never downgrade it (Shiny + Normal is always at least Shiny).
