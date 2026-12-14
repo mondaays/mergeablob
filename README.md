@@ -24,7 +24,7 @@ Each phase is tested in Studio before the next one starts. The plan changed on 2
 | 2 | Plots, species and recipes, placeholder models, wild blobs, discovery, fusion core | Installed and Play-tested |
 | 3 | Cash, Fusion Lab panel and passive income | Installed and Play-tested |
 | 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | Installed and Play-tested |
-| 5 | Biomes, biome spawn tables, new spawn rarities | Written, waiting to install |
+| 5 | Biomes, biome spawn tables, new spawn rarities | Installed and Play-tested |
 | 6 | Blob Nursery | Not started |
 | 7 | Data saving and loading | Not started |
 | 8 | Advanced fusion (generations 3–5, curated recipes, locks, history) | Not started |
