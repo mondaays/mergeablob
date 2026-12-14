@@ -9,7 +9,7 @@ The person's open-world island brief, built in sub-steps. Phase 9 (Index UI) is 
 | 3 | Natural pathways and remaining biome terrain | Installed (place v24): landmarks + scenery in all 7 biomes |
 | 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Installed and Play-tested (place v26) |
 | 5 | Biome-specific wild blob spawning | Installed and tested (place v27): nests + hidden spots |
-| 6 | Decoration, lighting and sound | Not started |
+| 6 | Decoration, lighting and sound | Installed (place v28); ambient sound ids still to choose |
 | 7 | World map, secrets and fast travel | Not started |
 | 8 | Performance and multiplayer testing | Not started |
 
@@ -77,3 +77,6 @@ WildBlobService now treats scenery as a blocker, so wild blobs never spawn insid
 - SpawnRegionBuilder (WorldTools) places 3 Blob Nests per biome (twig nest with eggs, "🪺 Blob Nest" label) and 1 hidden spot behind each landmark (behind the waterfall in Blob Meadows): Workspace.Map.SpawnRegions.
 - SpawnRegionService: 35% of a biome's spawns go to a nest, where Rare+ blobs are twice as likely; 8% go to the hidden spot, where Epic+ are 4x as likely and Commons half as likely. Weather multipliers still apply on top. Wild blobs carry a SpawnRegion attribute.
 - Tested: 4,000 Fruit rolls per kind: Rare 17% normally, 28% at a nest; 30 Meadows spawns gave 18 plain, 10 nest, 2 hidden.
+
+## Step 6: biome lighting and ambience (place v28)
+EnvironmentController (client) tweens Lighting, Atmosphere and a BiomeColor colour correction to each biome's mood over 3 s when you enter it (warm gold in Fruit Paradise, humid green Jungle, turquoise Coral Coast, smoky orange Ember Valley, icy blue Frozen Highlands, pastel Candy Kingdom, violet Cosmic Peaks). A camera-following emitter adds light particles (snow, embers, sparkles, fireflies, petals, sprinkles, bubbles). Weather events keep control of lighting while they run. Ambient loops: paste Creator Store audio ids into SOUND_IDS at the top of the module.
