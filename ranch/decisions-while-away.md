@@ -52,3 +52,13 @@
 47. Later fusions cost more: Gen 3 $50K, Gen 4 $500K, Gen 5 $5M, Gen 6 $50M (Gen 5 cost $75K before but earns about $80K a second, so it paid for itself in a second).
 48. On phones the side buttons, Blaster buttons and banners shrink with the screen, and on short screens the side buttons move into one row along the bottom-left. Desktop looks the same as before.
 49. A real 8-player test needs Studio's Test > Clients and Servers with 8 players, which I can't start from here, so that one is for you. With one player the server runs at a steady 60 fps.
+
+## Ranch base redesign (14 Dec, place v51)
+50. 8 ranches (your final call), at 45° steps around the meadow, gates facing the middle at 190 studs out. Max Players stays 8: set it on Creator Hub before launch.
+51. Stages are Starter 64x64, Advanced 96x96 and Expert 128x128 (Master removed as you asked). They follow Ranch Size: Advanced at 32 blobs, Expert at 48.
+52. To fit 128-stud ranches, the central meadow grew from 262 to 350 studs and every biome moved 90 studs further out; the island is now 1,050 studs across (radius) instead of 960. Terrain was regenerated.
+53. Corrals are 8 blobs each, so 8 corrals in total (2 / 4 / 6 / 8 open at 16 / 32 / 48 / 64). Old saves with 4 pens of 16 move over automatically: each old pen's habitat goes to the 2 corrals that replace it, and its gem pile to the first of them. Your own save already moved over.
+54. The gold Upgrades pad and blue Expand pad sit either side of the house. "Plot Size" is now called "Ranch Size".
+55. The Gem Market machine sells your whole gem bag (only at your own ranch). The Nursery hut and Fusion Lab console open the same windows as the meadow ones, and the Workshop building opens the Workshop.
+56. Most buildings are solid; fences, paths, flowers and corral energy walls are walk-through so you can always reach your blobs.
+57. Unclaimed ranches show a Starter ranch with 2 empty corrals and a "Free Ranch" sign.
