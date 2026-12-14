@@ -1,6 +1,6 @@
 # Merge a Blob! 🟢
 
-A Roblox merge simulator built in Roblox Studio with Luau. Players catch cute blobs around the island, fuse two different species into new hybrids, discover all 2,077 species, earn passive cash and expand their plot. Full design: [docs/design.md](docs/design.md).
+A Roblox merge simulator built in Roblox Studio with Luau. Players explore biomes, catch cute blobs, fuse them into new species nobody has found yet, earn passive cash and upgrade their sanctuary. Full design: [docs/design.md](docs/design.md).
 
 ## Key numbers
 
@@ -8,7 +8,7 @@ A Roblox merge simulator built in Roblox Studio with Luau. Players catch cute bl
 - Rarities and base income per second: Common $1, Uncommon $3, Rare $10, Epic $30, Legendary $100, Mythical $300, Divine $1,000. Hybrids earn (parent A + parent B) x 2.5.
 - 8 players and 8 plots per server (Max Players is set on Creator Hub at the very end).
 - Each plot starts with 16 slots and expands to 32, 48 and 64.
-- New players start with $100 and no blobs. Wild blobs spawn around the island (rarer species much less often; only the 16 prototype species for now) and players collect them. A random species also costs $50 to buy.
+- New players start with $100 and no blobs. Wild blobs spawn around the island (rarer species much less often; only the 16 prototype species for now) and players collect them.
 - 10 mutations on fusion: Normal 80% (1x), Shiny 10% (2x), Golden 5% (3x), Frozen 2% (5x), Rainbow 1.5% (8x), Glitched 0.8% (12x), Radioactive 0.4% (20x), Corrupted 0.2% (35x), Celestial 0.09% (50x), Divine 0.01% (100x).
 - 12 discovery titles, from Blob Beginner (0) to Blob God (2,000).
 - Blob models are placeholders for now.
@@ -16,18 +16,22 @@ A Roblox merge simulator built in Roblox Studio with Luau. Players catch cute bl
 
 ## Build phases
 
-Each phase is confirmed working in Studio before the next one starts.
+Each phase is tested in Studio before the next one starts. The plan changed on 2026-12-14 (redesign #2: exploration, biomes, upgrades, Nursery); see `docs/design.md`.
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Folder structure and map generation | Installed in Studio and Play-tested with 8 plots |
-| 2 | Plot ownership, species and recipes, placeholder models, wild blobs, discovery and the fusion core | Installed in Studio and Play-tested |
-| 3 | Cash, purchasing, Fusion Lab and passive income | Installed in Studio and Play-tested |
-| 4 | Main UI and mobile controls | Not started |
-| 5 | Secure data saving and loading | Not started |
-| 6 | Mutations, Blob Index and plot expansion | Not started |
-| 7 | Rebirths, offline earnings and daily rewards | Not started |
-| 8 | Monetisation, effects, optimisation and final testing | Not started |
+| 1 | Folder structure and map generation | Installed and Play-tested |
+| 2 | Plots, species and recipes, placeholder models, wild blobs, discovery, fusion core | Installed and Play-tested |
+| 3 | Cash, Fusion Lab panel and passive income | Installed and Play-tested |
+| 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | In progress |
+| 5 | Biomes, biome spawn tables, new spawn rarities | Not started |
+| 6 | Blob Nursery | Not started |
+| 7 | Data saving and loading | Not started |
+| 8 | Advanced fusion (generations 3–5, curated recipes, locks, history) | Not started |
+| 9 | Blob Index UI, discovery rewards, mutation luck progression | Not started |
+| 10 | Weather events | Not started |
+| 11 | Quests and achievements | Not started |
+| 12 | UI polish, mobile, monetisation (convenience and cosmetics only), final testing | Not started |
 
 ## Repository layout
 
