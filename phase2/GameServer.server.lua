@@ -1,7 +1,7 @@
 -- GameServer (Script)
 -- Location: ServerScriptService > Server > GameServer
 -- Starts the server side of the game and handles players joining and leaving.
--- Phase 2: plot ownership and starting blobs.
+-- Phase 2: plot ownership, starting blobs and wild blobs around the island.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +14,7 @@ local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local Services = script.Parent:WaitForChild("Services")
 local PlotService = require(Services:WaitForChild("PlotService"))
 local BlobService = require(Services:WaitForChild("BlobService"))
+local WildBlobService = require(Services:WaitForChild("WildBlobService"))
 
 local TAG = "[Merge a Blob]"
 
@@ -22,6 +23,7 @@ local TAG = "[Merge a Blob]"
 local DEBUG_SHOW_ALL_BLOBS = false
 
 PlotService.Init()
+WildBlobService.Init()
 
 local function onPlayerAdded(player: Player)
 	local plot = PlotService.AssignPlot(player)
@@ -31,7 +33,8 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 
-	-- Phase 5 will load saved blobs here instead of always giving starting blobs.
+	-- Phase 5 will load saved blobs here. New players start with
+	-- EconomyConfig.StartingBlobs (empty by default: they catch wild blobs instead).
 	local levels = EconomyConfig.StartingBlobs
 	if DEBUG_SHOW_ALL_BLOBS and RunService:IsStudio() then
 		levels = {}
@@ -61,4 +64,6 @@ for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)
 end
 
-print(TAG, "Phase 2 server ready:", #PlotService.GetAllPlots(), "plots.")
+WildBlobService.Start()
+
+print(TAG, "Phase 2 server ready:", #PlotService.GetAllPlots(), "plots,", WildBlobService.Count(), "wild blobs.")

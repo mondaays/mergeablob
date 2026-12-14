@@ -7,7 +7,7 @@
 
 ## 1. Core gameplay loop
 
-1. Buy or hatch a blob
+1. Catch wild blobs around the island, or buy one
 2. Merge two identical blobs
 3. Discover a higher-level blob
 4. Generate more cash per second
@@ -15,7 +15,7 @@
 6. Expand your sanctuary and rebirth
 7. Repeat and discover rarer blobs
 
-Every player starts with $100, two basic blobs and their own small plot. Blobs generate cash automatically while placed on the plot. The goal is to discover every blob and become the richest blob collector.
+Every player starts with $100, **no blobs** and their own small plot. Wild blobs keep spawning around the island; players walk up and collect them, and each collected blob goes onto their plot. Rarer levels spawn far less often (see Wild blob spawns below). Blobs generate cash automatically while placed on the plot. The goal is to discover every blob and become the richest blob collector.
 
 ## 2. Blob evolution
 
@@ -60,6 +60,23 @@ Built from simple parts. Eight players per server, eight plots (changed from six
 | Leaderboards | Compete with other players |
 | Giant Blobs | Rare oversized variants |
 
+### Wild blob spawns (added 2026-12-14)
+
+Up to 20 wild blobs at a time appear on open grass (never on plots, paths or the plaza), one every 2.5 seconds, and vanish after 90 seconds if nobody collects them. The first player to press Collect gets the blob, and it goes to their first free slot. Spawn weights, configurable in `SpawnConfig`:
+
+| Level | Chance | Level | Chance |
+|---|---|---|---|
+| 1 Basic | 60% | 9 Royal | 0.15% |
+| 2 Aqua | 22% | 10 Diamond | 0.07% |
+| 3 Lemon | 9% | 11 Galaxy | 0.03% |
+| 4 Flame | 4.5% | 12 Celestial | 0.015% |
+| 5 Toxic | 2.2% | 13 Void | 0.007% |
+| 6 Frost | 1.1% | 14 Cosmic | 0.003% |
+| 7 Chocolate | 0.6% | 15 God | 0.001% |
+| 8 Rainbow | 0.3% | | |
+
+A Level 5 or rarer spawn is announced to the whole server.
+
 ### Mutations (rolled on the server for every merge)
 
 | Mutation | Chance | Income multiplier |
@@ -91,7 +108,7 @@ Manual merging and all standard blob evolutions stay free. Purchases must never 
 
 ## 7. Technical requirements
 
-**Core rules:** start with $100 and two Level 1 blobs; one plot per player; eight players per server; Level 1 blobs cost $50; block purchases when the plot is full or cash is short; Merge All combines eligible blobs safely; merge animations, particles, sounds and discovery notifications.
+**Core rules:** start with $100 and no blobs; wild blobs spawn around the island by rarity weight; one plot per player; eight players per server; Level 1 blobs cost $50; block purchases when the plot is full or cash is short; Merge All combines eligible blobs safely; merge animations, particles, sounds and discovery notifications.
 
 **Progression:** plot expansion 16 → 32 → 48 → 64. Rebirth resets cash and standard blobs for permanent income multipliers, explains what resets before confirming, and keeps permanent purchases, discoveries and rebirth count. Blob Index records discovered levels and mutations. Offline earnings capped at 4 hours from saved income and the last valid logout time. Economy values live in ModuleScripts.
 

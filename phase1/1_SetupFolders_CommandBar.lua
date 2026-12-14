@@ -183,7 +183,7 @@ EconomyConfig.PlotCount = 8
 
 -- New player
 EconomyConfig.StartingCash = 100
-EconomyConfig.StartingBlobs = { 1, 1 } -- two Level 1 blobs
+EconomyConfig.StartingBlobs = {} -- start with no blobs: catch wild ones (see SpawnConfig)
 
 -- Buying blobs
 EconomyConfig.BlobPrice = 50

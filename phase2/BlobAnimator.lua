@@ -57,20 +57,22 @@ end
 
 function BlobAnimator.Start()
 	local map = workspace:WaitForChild("Map")
-	local plots = map:WaitForChild("Plots")
-	for _, descendant in plots:GetDescendants() do
-		track(descendant)
-	end
-	plots.DescendantAdded:Connect(track)
-	plots.DescendantRemoving:Connect(untrack)
-	-- Blob attributes can arrive a moment after the model itself
-	plots.DescendantAdded:Connect(function(instance)
-		if instance:IsA("Model") and not instance:GetAttribute("BlobId") then
-			instance:GetAttributeChangedSignal("BlobId"):Once(function()
-				track(instance)
-			end)
+	-- Blobs on plots, and wild blobs around the island
+	for _, container in { map:WaitForChild("Plots"), map:WaitForChild("WildBlobs") } do
+		for _, descendant in container:GetDescendants() do
+			track(descendant)
 		end
-	end)
+		container.DescendantAdded:Connect(track)
+		container.DescendantRemoving:Connect(untrack)
+		-- Blob attributes can arrive a moment after the model itself
+		container.DescendantAdded:Connect(function(instance)
+			if instance:IsA("Model") and not instance:GetAttribute("BlobId") then
+				instance:GetAttributeChangedSignal("BlobId"):Once(function()
+					track(instance)
+				end)
+			end
+		end)
+	end
 	RunService.RenderStepped:Connect(step)
 end
 

@@ -7,7 +7,7 @@ A Roblox merge simulator built in Roblox Studio with Luau. Players buy cute blob
 - 15 blob levels, from Basic Blob ($1/sec) to God Blob ($4,782,969/sec). Each level earns 3x the one before.
 - 8 players and 8 plots per server (Max Players is set on Creator Hub at the very end).
 - Each plot starts with 16 slots and expands to 32, 48 and 64.
-- New players start with $100 and two Level 1 blobs. A Level 1 blob costs $50.
+- New players start with $100 and no blobs. Wild blobs spawn around the island (rarer levels much less often, see `SpawnConfig`) and players collect them. A Level 1 blob also costs $50 to buy.
 - Mutations on merge: Normal 90% (1x), Shiny 6% (2x), Golden 3% (5x), Glitched 0.9% (10x), Corrupted 0.1% (25x).
 - Offline earnings are capped at 4 hours.
 
@@ -18,7 +18,7 @@ Each phase is confirmed working in Studio before the next one starts.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Folder structure and map generation | Installed in Studio and Play-tested with 8 plots |
-| 2 | Plot ownership, blob models and blob spawning | Installed in Studio and Play-tested |
+| 2 | Plot ownership, blob models, blob spawning and wild blobs | Installed in Studio and Play-tested |
 | 3 | Cash, purchasing, merging and passive income | Not started |
 | 4 | Main UI and mobile controls | Not started |
 | 5 | Secure data saving and loading | Not started |

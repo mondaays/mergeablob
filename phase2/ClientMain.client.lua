@@ -4,7 +4,9 @@
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 local BlobAnimator = require(Controllers:WaitForChild("BlobAnimator"))
+local NotificationController = require(Controllers:WaitForChild("NotificationController"))
 
+NotificationController.Start()
 BlobAnimator.Start()
 
 print("[Merge a Blob] Client ready (Phase 2).")

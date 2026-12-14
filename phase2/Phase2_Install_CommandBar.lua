@@ -4,10 +4,12 @@
 	Needs Phase 1 installed first. Safe to run again.
 	It creates or REPLACES these scripts (your config scripts are not touched):
 	  ReplicatedStorage > Shared > Modules > BlobModelGenerator
-	  ServerScriptService > Server > Services > PlotService, BlobService
+	  ServerScriptService > Server > Services > PlotService, BlobService, WildBlobService
 	  ServerScriptService > Server > GameServer
-	  StarterPlayerScripts > Client > Controllers > BlobAnimator
+	  StarterPlayerScripts > Client > Controllers > BlobAnimator, NotificationController
 	  StarterPlayerScripts > Client > ClientMain
+	It also creates ReplicatedStorage > Shared > SpawnConfig and Remotes > Notify
+	if they are missing, and switches EconomyConfig to "start with no blobs".
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -61,6 +63,97 @@ local server = need(ServerScriptService, "Server")
 local client = need(StarterPlayer:FindFirstChildOfClass("StarterPlayerScripts"), "Client")
 
 local recording = ChangeHistoryService:TryBeginRecording("Install Merge a Blob Phase 2")
+
+-- New config script (kept if it already exists, so your spawn rates are safe)
+if not shared:FindFirstChild("SpawnConfig") then
+	writeScript(shared, "ModuleScript", "SpawnConfig", [==[
+-- SpawnConfig (ModuleScript)
+-- Location: ReplicatedStorage > Shared > SpawnConfig
+-- Wild blobs appear around the island for players to collect.
+-- Rarer levels have a smaller weight, so they spawn less often.
+-- Weights don't need to add up to 100: a level's chance is its weight
+-- divided by the total of all weights.
+
+local SpawnConfig = {}
+
+SpawnConfig.Enabled = true
+SpawnConfig.MaxWildBlobs = 20 -- most wild blobs on the island at once
+SpawnConfig.SpawnInterval = 2.5 -- seconds between spawn attempts
+SpawnConfig.Lifetime = 90 -- seconds before an uncollected blob disappears
+SpawnConfig.CollectDistance = 10 -- how close a player must be to collect
+SpawnConfig.AnnounceFromLevel = 5 -- tell the whole server when a blob this rare appears
+
+-- Spawn weight for each level (placeholder: balance after playtesting)
+SpawnConfig.Weights = {
+	[1] = 60, -- Basic       ~60%
+	[2] = 22, -- Aqua        ~22%
+	[3] = 9, -- Lemon        ~9%
+	[4] = 4.5, -- Flame      ~4.5%
+	[5] = 2.2, -- Toxic      ~2.2%
+	[6] = 1.1, -- Frost      ~1.1%
+	[7] = 0.6, -- Chocolate  ~0.6%
+	[8] = 0.3, -- Rainbow    ~0.3%
+	[9] = 0.15, -- Royal     ~1 in 670
+	[10] = 0.07, -- Diamond  ~1 in 1,400
+	[11] = 0.03, -- Galaxy   ~1 in 3,300
+	[12] = 0.015, -- Celestial ~1 in 6,700
+	[13] = 0.007, -- Void    ~1 in 14,000
+	[14] = 0.003, -- Cosmic  ~1 in 33,000
+	[15] = 0.001, -- God     ~1 in 100,000
+}
+
+local function totalWeight(): number
+	local total = 0
+	for _, weight in SpawnConfig.Weights do
+		total += weight
+	end
+	return total
+end
+
+-- Chance of a level as a percentage (for the Blob Index and shop UI later)
+function SpawnConfig.GetChance(level: number): number
+	local weight = SpawnConfig.Weights[level] or 0
+	local total = totalWeight()
+	return if total > 0 then weight / total * 100 else 0
+end
+
+-- Picks a random level using the weights. Call on the server only.
+function SpawnConfig.RollLevel(rng: Random?): number
+	local random = rng or Random.new()
+	local roll = random:NextNumber() * totalWeight()
+	local running = 0
+	for level = 1, #SpawnConfig.Weights do
+		running += SpawnConfig.Weights[level] or 0
+		if roll < running then
+			return level
+		end
+	end
+	return 1
+end
+
+return SpawnConfig
+]==])
+end
+
+-- Start with no blobs: change only the untouched Phase 1 default
+local economy = shared:FindFirstChild("EconomyConfig")
+if economy then
+	local old = "EconomyConfig.StartingBlobs = { 1, 1 } -- two Level 1 blobs"
+	local new = "EconomyConfig.StartingBlobs = {} -- start with no blobs: catch wild ones (see SpawnConfig)"
+	local source = (economy :: any).Source
+	local first, last = string.find(source, old, 1, true)
+	if first then
+		writeScript(shared, "ModuleScript", "EconomyConfig", source:sub(1, first - 1) .. new .. source:sub(last + 1))
+	end
+end
+
+-- RemoteEvent the server uses to show messages on screen
+local remotes = folder(ReplicatedStorage, "Remotes")
+if not remotes:FindFirstChild("Notify") then
+	local notify = Instance.new("RemoteEvent")
+	notify.Name = "Notify"
+	notify.Parent = remotes
+end
 
 writeScript(folder(shared, "Modules"), "ModuleScript", "BlobModelGenerator", [==[
 -- BlobModelGenerator (ModuleScript)
@@ -674,11 +767,247 @@ end
 
 return BlobService
 ]==])
+writeScript(services, "ModuleScript", "WildBlobService", [==[
+-- WildBlobService (ModuleScript)
+-- Location: ServerScriptService > Server > Services > WildBlobService
+-- Spawns wild blobs on open grass around the island (never on plots, the
+-- plaza or paths). Players walk up and press the prompt to collect one;
+-- it then moves to the first free slot on their plot.
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
+local SpawnConfig = require(Shared:WaitForChild("SpawnConfig"))
+local BlobModelGenerator = require(Shared:WaitForChild("Modules"):WaitForChild("BlobModelGenerator"))
+local NotifyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Notify") :: RemoteEvent
+
+local BlobService = require(script.Parent:WaitForChild("BlobService"))
+
+local WildBlobService = {}
+
+type Box = { CFrame: CFrame, Half: Vector3 }
+type Circle = { Position: Vector3, Radius: number }
+
+local rng = Random.new()
+local folder: Folder
+local wild: { [Model]: { Level: number } } = {}
+local blockedBoxes: { Box } = {}
+local blockedCircles: { Circle } = {}
+local groundTop = 0
+local groundHalf = 300
+local running = false
+
+local function notify(player: Player?, text: string, color: Color3?)
+	if player then
+		NotifyRemote:FireClient(player, text, color)
+	else
+		NotifyRemote:FireAllClients(text, color)
+	end
+end
+
+local function addBox(part: BasePart, margin: number)
+	table.insert(blockedBoxes, { CFrame = part.CFrame, Half = part.Size / 2 + Vector3.new(margin, 0, margin) })
+end
+
+-- Reads the map once to learn where blobs must not spawn.
+function WildBlobService.Init()
+	local map = workspace:WaitForChild("Map")
+	folder = map:FindFirstChild("WildBlobs") :: Folder
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "WildBlobs"
+		folder.Parent = map
+	end
+
+	local grass = map:WaitForChild("Ground"):FindFirstChild("Grass")
+	if grass and grass:IsA("BasePart") then
+		groundTop = grass.Position.Y + grass.Size.Y / 2
+		groundHalf = math.min(grass.Size.X, grass.Size.Z) / 2 - 12
+	end
+
+	table.clear(blockedBoxes)
+	table.clear(blockedCircles)
+	-- Plots (with room for their fences) and paths
+	for _, plot in map:WaitForChild("Plots"):GetChildren() do
+		local base = plot:FindFirstChild("Base")
+		if base and base:IsA("BasePart") then
+			addBox(base, 6)
+		end
+	end
+	for _, part in map.Ground:GetChildren() do
+		if part:IsA("BasePart") and part.Name:match("^Path") then
+			addBox(part, 3)
+		end
+	end
+	-- Central plaza
+	local plaza = map.Ground:FindFirstChild("Plaza")
+	local plazaRadius = if plaza and plaza:IsA("BasePart") then plaza.Size.Y / 2 else 60
+	table.insert(blockedCircles, { Position = Vector3.zero, Radius = plazaRadius + 8 })
+	-- Trees and decorative giant blobs
+	for _, decoration in map:WaitForChild("Decorations"):GetChildren() do
+		if decoration:IsA("Model") then
+			local cf, size = decoration:GetBoundingBox()
+			table.insert(blockedCircles, { Position = cf.Position, Radius = math.max(size.X, size.Z) / 2 + 3 })
+		end
+	end
+end
+
+local function isOpenGround(pos: Vector3): boolean
+	for _, circle in blockedCircles do
+		local flat = Vector3.new(pos.X - circle.Position.X, 0, pos.Z - circle.Position.Z)
+		if flat.Magnitude < circle.Radius then
+			return false
+		end
+	end
+	for _, box in blockedBoxes do
+		local localPos = box.CFrame:PointToObjectSpace(pos)
+		if math.abs(localPos.X) <= box.Half.X and math.abs(localPos.Z) <= box.Half.Z then
+			return false
+		end
+	end
+	for model in wild do
+		local base = model:GetAttribute("BaseCFrame")
+		if typeof(base) == "CFrame" and (Vector3.new(base.X, pos.Y, base.Z) - pos).Magnitude < 8 then
+			return false
+		end
+	end
+	return true
+end
+
+local function findSpot(): Vector3?
+	for _ = 1, 40 do
+		local pos = Vector3.new(rng:NextNumber(-groundHalf, groundHalf), groundTop, rng:NextNumber(-groundHalf, groundHalf))
+		if isOpenGround(pos) then
+			return pos
+		end
+	end
+	return nil
+end
+
+local function removeWild(model: Model)
+	wild[model] = nil
+	if model.Parent then
+		model:Destroy()
+	end
+end
+
+local function collect(player: Player, model: Model)
+	local info = wild[model]
+	if not info then
+		return -- someone else got it first, or it already disappeared
+	end
+	-- Check the player is really standing next to it
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local base = model:GetAttribute("BaseCFrame")
+	if not (root and root:IsA("BasePart") and typeof(base) == "CFrame") then
+		return
+	end
+	if (root.Position - base.Position).Magnitude > SpawnConfig.CollectDistance + 6 then
+		return
+	end
+	if not BlobService.GetFreeSlotIndex(player) then
+		notify(player, "Your plot is full! Merge blobs to make room.", Color3.fromRGB(255, 120, 120))
+		return
+	end
+
+	removeWild(model) -- remove first so nobody else can collect it
+	local record, problem = BlobService.SpawnBlob(player, info.Level)
+	if not record then
+		warn("[Merge a Blob] Collect failed for", player.Name, problem)
+		return
+	end
+	local data = BlobConfig.Get(info.Level)
+	if data then
+		notify(player, "You caught a " .. data.Name .. "! " .. data.Emoji, BlobConfig.RarityColors[data.Rarity])
+	end
+end
+
+-- Spawns one wild blob. Returns the model, or nil if no open spot was found.
+function WildBlobService.SpawnOne(level: number?): Model?
+	local chosen = level or SpawnConfig.RollLevel(rng)
+	local spot = findSpot()
+	if not spot then
+		return nil
+	end
+	local data = BlobConfig.Get(chosen)
+	if not data then
+		return nil
+	end
+
+	local model = BlobModelGenerator.Build(chosen)
+	model.Name = "Wild_" .. data.Name:gsub(" ", "")
+	model:SetAttribute("BlobId", "Wild_" .. HttpService:GenerateGUID(false))
+	model:SetAttribute("Wild", true)
+	local base = CFrame.new(spot + Vector3.new(0, BlobModelGenerator.GetHalfHeight(chosen), 0))
+		* CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+	model:PivotTo(base)
+	model:SetAttribute("BaseCFrame", base)
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "CollectPrompt"
+	prompt.ActionText = "Collect"
+	prompt.ObjectText = "Lv." .. chosen .. " " .. data.Name
+	prompt.MaxActivationDistance = SpawnConfig.CollectDistance
+	prompt.RequiresLineOfSight = false
+	prompt.HoldDuration = 0
+	prompt.Parent = model.PrimaryPart
+	prompt.Triggered:Connect(function(player)
+		collect(player, model)
+	end)
+
+	wild[model] = { Level = chosen }
+	model.Parent = folder
+
+	task.delay(SpawnConfig.Lifetime, function()
+		if wild[model] then
+			removeWild(model)
+		end
+	end)
+
+	if chosen >= SpawnConfig.AnnounceFromLevel then
+		notify(nil, "A wild " .. data.Name .. " " .. data.Emoji .. " appeared somewhere on the island!", BlobConfig.RarityColors[data.Rarity])
+	end
+	return model
+end
+
+function WildBlobService.Count(): number
+	local count = 0
+	for _ in wild do
+		count += 1
+	end
+	return count
+end
+
+-- Starts the spawn loop. Fills half the island straight away.
+function WildBlobService.Start()
+	if running or not SpawnConfig.Enabled then
+		return
+	end
+	running = true
+	for _ = 1, math.floor(SpawnConfig.MaxWildBlobs / 2) do
+		WildBlobService.SpawnOne()
+	end
+	task.spawn(function()
+		while running do
+			task.wait(SpawnConfig.SpawnInterval)
+			if #Players:GetPlayers() > 0 and WildBlobService.Count() < SpawnConfig.MaxWildBlobs then
+				WildBlobService.SpawnOne()
+			end
+		end
+	end)
+end
+
+return WildBlobService
+]==])
 writeScript(server, "Script", "GameServer", [==[
 -- GameServer (Script)
 -- Location: ServerScriptService > Server > GameServer
 -- Starts the server side of the game and handles players joining and leaving.
--- Phase 2: plot ownership and starting blobs.
+-- Phase 2: plot ownership, starting blobs and wild blobs around the island.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -691,6 +1020,7 @@ local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local Services = script.Parent:WaitForChild("Services")
 local PlotService = require(Services:WaitForChild("PlotService"))
 local BlobService = require(Services:WaitForChild("BlobService"))
+local WildBlobService = require(Services:WaitForChild("WildBlobService"))
 
 local TAG = "[Merge a Blob]"
 
@@ -699,6 +1029,7 @@ local TAG = "[Merge a Blob]"
 local DEBUG_SHOW_ALL_BLOBS = false
 
 PlotService.Init()
+WildBlobService.Init()
 
 local function onPlayerAdded(player: Player)
 	local plot = PlotService.AssignPlot(player)
@@ -708,7 +1039,8 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 
-	-- Phase 5 will load saved blobs here instead of always giving starting blobs.
+	-- Phase 5 will load saved blobs here. New players start with
+	-- EconomyConfig.StartingBlobs (empty by default: they catch wild blobs instead).
 	local levels = EconomyConfig.StartingBlobs
 	if DEBUG_SHOW_ALL_BLOBS and RunService:IsStudio() then
 		levels = {}
@@ -738,9 +1070,12 @@ for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)
 end
 
-print(TAG, "Phase 2 server ready:", #PlotService.GetAllPlots(), "plots.")
+WildBlobService.Start()
+
+print(TAG, "Phase 2 server ready:", #PlotService.GetAllPlots(), "plots,", WildBlobService.Count(), "wild blobs.")
 ]==])
-writeScript(folder(client, "Controllers"), "ModuleScript", "BlobAnimator", [==[
+local controllers = folder(client, "Controllers")
+writeScript(controllers, "ModuleScript", "BlobAnimator", [==[
 -- BlobAnimator (ModuleScript)
 -- Location: StarterPlayer > StarterPlayerScripts > Client > Controllers > BlobAnimator
 -- Makes every blob near the camera gently bounce and squish. Runs only on
@@ -800,24 +1135,134 @@ end
 
 function BlobAnimator.Start()
 	local map = workspace:WaitForChild("Map")
-	local plots = map:WaitForChild("Plots")
-	for _, descendant in plots:GetDescendants() do
-		track(descendant)
-	end
-	plots.DescendantAdded:Connect(track)
-	plots.DescendantRemoving:Connect(untrack)
-	-- Blob attributes can arrive a moment after the model itself
-	plots.DescendantAdded:Connect(function(instance)
-		if instance:IsA("Model") and not instance:GetAttribute("BlobId") then
-			instance:GetAttributeChangedSignal("BlobId"):Once(function()
-				track(instance)
-			end)
+	-- Blobs on plots, and wild blobs around the island
+	for _, container in { map:WaitForChild("Plots"), map:WaitForChild("WildBlobs") } do
+		for _, descendant in container:GetDescendants() do
+			track(descendant)
 		end
-	end)
+		container.DescendantAdded:Connect(track)
+		container.DescendantRemoving:Connect(untrack)
+		-- Blob attributes can arrive a moment after the model itself
+		container.DescendantAdded:Connect(function(instance)
+			if instance:IsA("Model") and not instance:GetAttribute("BlobId") then
+				instance:GetAttributeChangedSignal("BlobId"):Once(function()
+					track(instance)
+				end)
+			end
+		end)
+	end
 	RunService.RenderStepped:Connect(step)
 end
 
 return BlobAnimator
+]==])
+writeScript(controllers, "ModuleScript", "NotificationController", [==[
+-- NotificationController (ModuleScript)
+-- Location: StarterPlayer > StarterPlayerScripts > Client > Controllers > NotificationController
+-- Shows short messages at the top of the screen when the server sends them
+-- through ReplicatedStorage > Remotes > Notify. Phase 4 restyles this.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local NotificationController = {}
+
+local MAX_VISIBLE = 4
+local SHOW_SECONDS = 3.5
+
+local holder: Frame
+
+local function build()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Notifications"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 50
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	holder = Instance.new("Frame")
+	holder.Name = "Holder"
+	holder.BackgroundTransparency = 1
+	holder.AnchorPoint = Vector2.new(0.5, 0)
+	holder.Position = UDim2.new(0.5, 0, 0, 12)
+	holder.Size = UDim2.new(0.9, 0, 0.4, 0)
+	holder.Parent = gui
+
+	local constraint = Instance.new("UISizeConstraint")
+	constraint.MaxSize = Vector2.new(520, math.huge)
+	constraint.Parent = holder
+
+	local layout = Instance.new("UIListLayout")
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = holder
+end
+
+function NotificationController.Show(text: string, color: Color3?)
+	if not holder then
+		return
+	end
+	local toasts = {}
+	for _, child in holder:GetChildren() do
+		if child:IsA("TextLabel") then
+			table.insert(toasts, child)
+		end
+	end
+	if #toasts >= MAX_VISIBLE then
+		toasts[1]:Destroy()
+	end
+
+	local toast = Instance.new("TextLabel")
+	toast.Name = "Toast"
+	toast.LayoutOrder = math.floor(os.clock() * 1000)
+	toast.Size = UDim2.new(1, 0, 0, 44)
+	toast.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+	toast.BackgroundTransparency = 0.15
+	toast.Font = Enum.Font.FredokaOne
+	toast.TextScaled = true
+	toast.Text = text
+	toast.TextColor3 = color or Color3.new(1, 1, 1)
+	toast.TextTransparency = 1
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = toast
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 12)
+	padding.PaddingRight = UDim.new(0, 12)
+	padding.PaddingTop = UDim.new(0, 6)
+	padding.PaddingBottom = UDim.new(0, 6)
+	padding.Parent = toast
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = toast.TextColor3
+	stroke.Thickness = 2
+	stroke.Parent = toast
+
+	toast.Parent = holder
+	TweenService:Create(toast, TweenInfo.new(0.2), { TextTransparency = 0 }):Play()
+	task.delay(SHOW_SECONDS, function()
+		if toast.Parent then
+			local fade = TweenService:Create(toast, TweenInfo.new(0.4), { TextTransparency = 1, BackgroundTransparency = 1 })
+			fade:Play()
+			fade.Completed:Wait()
+			toast:Destroy()
+		end
+	end)
+end
+
+function NotificationController.Start()
+	build()
+	local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Notify") :: RemoteEvent
+	remote.OnClientEvent:Connect(function(text, color)
+		if type(text) == "string" then
+			NotificationController.Show(text, if typeof(color) == "Color3" then color else nil)
+		end
+	end)
+end
+
+return NotificationController
 ]==])
 writeScript(client, "LocalScript", "ClientMain", [==[
 -- ClientMain (LocalScript)
@@ -826,7 +1271,9 @@ writeScript(client, "LocalScript", "ClientMain", [==[
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 local BlobAnimator = require(Controllers:WaitForChild("BlobAnimator"))
+local NotificationController = require(Controllers:WaitForChild("NotificationController"))
 
+NotificationController.Start()
 BlobAnimator.Start()
 
 print("[Merge a Blob] Client ready (Phase 2).")
