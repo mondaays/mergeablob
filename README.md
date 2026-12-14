@@ -23,7 +23,7 @@ Each phase is tested in Studio before the next one starts. The plan changed on 2
 | 1 | Folder structure and map generation | Installed and Play-tested |
 | 2 | Plots, species and recipes, placeholder models, wild blobs, discovery, fusion core | Installed and Play-tested |
 | 3 | Cash, Fusion Lab panel and passive income | Installed and Play-tested |
-| 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | In progress |
+| 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | Installed and Play-tested |
 | 5 | Biomes, biome spawn tables, new spawn rarities | Not started |
 | 6 | Blob Nursery | Not started |
 | 7 | Data saving and loading | Not started |
@@ -36,7 +36,7 @@ Each phase is tested in Studio before the next one starts. The plan changed on 2
 ## Repository layout
 
 - `docs/design.md`: the full game design
-- `phase1/`, `phase2/`, `phase3/`: each has an install guide (`README.md`), a Command Bar installer and copies of the scripts it creates
+- `phase1/` to `phase4/`: each has an install guide (`README.md`), a Command Bar installer and copies of the scripts it creates
 
 ## Roblox structure (after Phase 3)
 

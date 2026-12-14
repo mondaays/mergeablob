@@ -190,8 +190,8 @@ Built one phase at a time and tested in Studio before the next starts. Each phas
 | 1 | Folder structure and map generation | Done |
 | 2 | Plots, species and recipes, placeholder models, wild blobs, discovery, fusion core | Done |
 | 3 | Cash, Fusion Lab panel and passive income | Done |
-| 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | Next |
-| 5 | Biomes, biome spawn tables, new spawn rarities and rare spawn announcements | |
+| 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | Done |
+| 5 | Biomes, biome spawn tables, new spawn rarities and rare spawn announcements | Next |
 | 6 | Blob Nursery | |
 | 7 | Data saving and loading (everything above, with backward compatibility) | |
 | 8 | Advanced fusion: generations 3–5, curated recipes, fusion cost, favourites and locks, history | |

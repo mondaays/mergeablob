@@ -302,6 +302,10 @@ makeScript(shared, "ModuleScript", "MutationConfig", [==[
 -- Mutations are separate from species: any blob can carry any mutation.
 -- Chances are percentages and should add up to 100. Rolls happen on the
 -- server only, after a successful fusion.
+--
+-- Luck multiplies every non-Normal chance; Normal gets whatever is left
+-- (at 5x luck Normal is 0%). If the boosted chances pass 100% they are
+-- scaled back down so they add up to 100.
 
 export type Mutation = {
 	Name: string,
@@ -351,17 +355,36 @@ function MutationConfig.IsValid(name: any): boolean
 	return type(name) == "string" and byName[name] ~= nil
 end
 
--- Picks a random mutation name using the chances above. Call on the server only.
-function MutationConfig.Roll(rng: Random?): string
-	local random = rng or Random.new()
-	local total = 0
+-- Chance (percent) of every mutation at a luck multiplier: { [name] = percent }
+function MutationConfig.GetChances(luck: number?): { [string]: number }
+	local multiplier = if type(luck) == "number" and luck == luck then math.max(luck, 0) else 1
+	local chances = {}
+	local special = 0
 	for _, mutation in MutationConfig.List do
-		total += mutation.Chance
+		if mutation.Name ~= MutationConfig.Default then
+			chances[mutation.Name] = mutation.Chance * multiplier
+			special += chances[mutation.Name]
+		end
 	end
-	local roll = random:NextNumber() * total
+	if special > 100 then
+		for name, chance in chances do
+			chances[name] = chance * 100 / special
+		end
+		special = 100
+	end
+	chances[MutationConfig.Default] = 100 - special
+	return chances
+end
+
+-- Picks a random mutation name. luck is the player's mutation luck (1 = normal).
+-- Call on the server only.
+function MutationConfig.Roll(rng: Random?, luck: number?): string
+	local random = rng or Random.new()
+	local chances = MutationConfig.GetChances(luck)
+	local roll = random:NextNumber() * 100
 	local running = 0
 	for _, mutation in MutationConfig.List do
-		running += mutation.Chance
+		running += chances[mutation.Name]
 		if roll < running then
 			return mutation.Name
 		end
