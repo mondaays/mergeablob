@@ -22,7 +22,7 @@ Each phase is confirmed working in Studio before the next one starts.
 |---|---|---|
 | 1 | Folder structure and map generation | Installed in Studio and Play-tested with 8 plots |
 | 2 | Plot ownership, species and recipes, placeholder models, wild blobs, discovery and the fusion core | Installed in Studio and Play-tested |
-| 3 | Cash, purchasing, Fusion Lab and passive income | Not started |
+| 3 | Cash, purchasing, Fusion Lab and passive income | Installed in Studio and Play-tested |
 | 4 | Main UI and mobile controls | Not started |
 | 5 | Secure data saving and loading | Not started |
 | 6 | Mutations, Blob Index and plot expansion | Not started |
@@ -32,13 +32,13 @@ Each phase is confirmed working in Studio before the next one starts.
 ## Repository layout
 
 - `docs/design.md`: the full game design
-- `phase1/`, `phase2/`: each has an install guide (`README.md`), a Command Bar installer and copies of the scripts it creates
+- `phase1/`, `phase2/`, `phase3/`: each has an install guide (`README.md`), a Command Bar installer and copies of the scripts it creates
 
-## Roblox structure (after Phase 2)
+## Roblox structure (after Phase 3)
 
 ```
-ReplicatedStorage/Shared/        BlobConfig, EconomyConfig, MutationConfig, SpawnConfig, RecipeConfig, DiscoveryConfig, Modules/ (RecipeBook, BlobModelGenerator)
-ReplicatedStorage/Remotes/       RemoteEvents (Phase 2+)
+ReplicatedStorage/Shared/        BlobConfig, EconomyConfig, MutationConfig, SpawnConfig, RecipeConfig, DiscoveryConfig, Modules/ (RecipeBook, BlobModelGenerator, NumberFormat)
+ReplicatedStorage/Remotes/       Notify, BuyBlob (RemoteEvents), PreviewFusion, Fuse (RemoteFunctions)
 ServerScriptService/Server/      GameServer (Script), Services/, Tests/ (RecipeTests)
 ServerStorage/BlobAssets/
 StarterPlayerScripts/Client/     ClientMain (LocalScript), Controllers/

@@ -1,0 +1,16 @@
+-- ClientMain (LocalScript)
+-- Location: StarterPlayer > StarterPlayerScripts > Client > ClientMain
+-- Starts every client controller. Later phases add the UIController here.
+
+local Controllers = script.Parent:WaitForChild("Controllers")
+local BlobAnimator = require(Controllers:WaitForChild("BlobAnimator"))
+local NotificationController = require(Controllers:WaitForChild("NotificationController"))
+local HudController = require(Controllers:WaitForChild("HudController"))
+local FusionController = require(Controllers:WaitForChild("FusionController"))
+
+NotificationController.Start()
+BlobAnimator.Start()
+HudController.Start()
+FusionController.Start()
+
+print("[Merge a Blob] Client ready (Phase 3).")
