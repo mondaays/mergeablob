@@ -47,3 +47,8 @@
 42. Six pieces of gear, crafted once and always on: Forager Gloves, Jet Boots, Vac Nozzle, Big Tank, Lucky Charm, Gem Polisher. Gear stacks on top of cash upgrades.
 43. Everything costs cash plus biome resources; higher levels need resources from later biomes, so exploring unlocks better automation.
 44. Machines only run while you're in the game (offline progress stays frozen, like blob care).
+45. To test old-save migration for real, I wrote a fake old save to your Studio test account, loaded it, then put your own save back. I checked it afterwards: your account has your 2 blobs and your cash as before.
+46. New players, and players coming from old saves, get a welcome food pack: 10 of the cheapest food for every diet, so they can feed whatever they catch.
+47. Later fusions cost more: Gen 3 $50K, Gen 4 $500K, Gen 5 $5M, Gen 6 $50M (Gen 5 cost $75K before but earns about $80K a second, so it paid for itself in a second).
+48. On phones the side buttons, Blaster buttons and banners shrink with the screen, and on short screens the side buttons move into one row along the bottom-left. Desktop looks the same as before.
+49. A real 8-player test needs Studio's Test > Clients and Servers with 8 players, which I can't start from here, so that one is for you. With one player the server runs at a steady 60 fps.

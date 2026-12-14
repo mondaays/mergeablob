@@ -86,7 +86,7 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 | 7 | Island ecosystems | Biome food sources and resources, encyclopaedia Index, milestone rewards | Done (place v42) |
 | 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | Done |
 | 9 | Automation and crafting | Auto feeders, gem collectors, silos, auto-sell, equipment upgrades, crafting | Done |
-| 10 | Migration, multiplayer, balance and mobile | Full v1 → v2 save tests, 8-player test, economy tuning, mobile performance | |
+| 10 | Migration, multiplayer, balance and mobile | Full v1 → v2 save tests, 8-player test, economy tuning, mobile performance | Done (8-player run left for the owner) |
 
 ## Phase 2 notes (done 14 Dec, place v33)
 - Code: `ranch/phase2/`. Screens: `ranch/screens/phase2-*.jpg`.
@@ -152,3 +152,12 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 - Costs = cash + biome resources; later levels need later-biome resources.
 - Patches: UpgradeService.Bonus hook + Refresh (values include gear); GemService.PileCap / SellMultiplier hooks, Collect/CollectAll quiet flag, SellAll(rate). UpgradeService live source is the Phase 4 file plus Phase9_Patches_CommandBar.lua.
 - Machines do not run while offline (same as care being frozen offline).
+
+## Phase 10 notes (place v46)
+
+- Migration test: a hand-made v1 save (old blobs with no care stats, a slot past capacity, a bad slot, a removed species, an old "Mystic" biome, tank blob, upgrades) was written to the owner's DataStore key, loaded and saved again. Result: 5 blobs restored with default care, removed species dropped with a warning, Mystic became Frozen, tank and upgrades kept, every ranch system started at defaults, and the record was re-saved as v2 with all new sections. The owner's real save was backed up first and restored afterwards (checked by loading it).
+- Trick used: Studio refuses DataStore writes from Edit, so the test record was written from a Play server with a foreign session lock that expires about 40 seconds later. That stops the Play session's own save on Stop from overwriting it.
+- Fix: FeedingService gives a welcome food pack (10 of the cheapest food for every diet) when a player has no Feeding save yet (new or migrated players).
+- Balance: FusionConfig.GenerationCost floors Gen 3 $50K, Gen 4 $500K, Gen 5 $5M, Gen 6 $50M. Gen 5 used to cost $75K but earns about $80K/s with gems, so the new prices pay back in 1-3 minutes. Averages per generation (passive / gem $/s if always fed): G1 44/203, G2 218/1015, G3 216/1008, G4 1.5K/6.9K, G5 14K/66K, G6 57K/266K.
+- Mobile: MobileLayoutController scales the side buttons, Blaster buttons and banners with screen height (reference 700 px, min 0.55). Below 520 px the 📖 🔨 🍎 🏠 🗺️ buttons move into one row at the bottom-left, and the Fusion Lab bar is kept short. Desktop is unchanged.
+- Multiplayer: the server holds 60 fps (worst frame 25 ms) with one player and about 7,300 parts. A real 8-player run needs Studio Test > Clients and Servers (8 players), which these tools can't start: left for the owner.

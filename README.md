@@ -49,7 +49,7 @@ The person's 14 Dec brief makes ranching the main loop: Explore, Capture (Blob B
 | 7 | Island ecosystems, encyclopaedia, Index rewards (place v42) | Done |
 | 8 | Titan Blobs, exploration rewards | Done |
 | 9 | Automation, equipment, crafting | Done |
-| 10 | Migration, multiplayer, balance, mobile | Next |
+| 10 | Migration, multiplayer, balance, mobile | Done (8-player run to do) |
 
 **Blob Island redesign (in progress, before Phase 9):** see `island/README.md`. Step 1 (terrain island and biome layout) installed.
 
