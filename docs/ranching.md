@@ -1,0 +1,89 @@
+# Merge a Blob: Ranching and Fusion upgrade
+
+This is the plan for the person's "Complete Ranching and Fusion System" brief (14 Dec 2026). Ranching becomes the main loop:
+
+**Explore → Capture → Ranch → Feed → Collect Gems → Sell → Fuse → Upgrade → Explore**
+
+Merging, passive income, mutations, discovery titles, the Blob Index and simulator progression all stay, as supporting systems. Slime Rancher 2 is inspiration only: every creature, tool, place and term here is original.
+
+Work goes one phase at a time. Each phase is installed in Studio, Play-tested, saved and pushed before the next one starts.
+
+---
+
+## Phase 1: what exists today and how it is kept (done)
+
+Audited in the live place (place v30) on 14 Dec 2026.
+
+### Existing systems and where they go
+
+| Today (script) | What it does now | In the ranch game |
+|---|---|---|
+| BlobConfig (Shared) | 64 foundation species, 8 categories, 7 rarities, income per rarity | **Kept.** Ids never change. Phase 2 adds `SpeciesConfig` alongside it for ranch data (diet, habitat, behaviour, gem, ability), so BlobConfig stays as it is |
+| RecipeConfig + RecipeBook | 2,016 order-independent pair recipes (19 handcrafted, the rest procedural) | **Kept unchanged.** Same ids (`"a+b"` sorted), same results. Gem Fusion (Phase 5) reads the same table, so both methods always give the same species |
+| FusionConfig | 16 curated Gen 3-5 recipes (`adv:<Id>`) | **Kept.** Phase 5 adds Gen 6 (Primordial) and special-resource ingredients |
+| FusionService + FusionController | Two living blobs → result; cost; locks; history; mutation carry-over | **Kept.** Becomes "Traditional Fusion" in the Fusion Laboratory |
+| MutationConfig | 10 mutations, base chances, luck, multipliers | **Kept**, same chances. Phase 6 splits the multiplier: full on gem value, smaller capped bonus on passive income |
+| DiscoveryConfig + DiscoveryService | Discovered species, 12 titles | **Kept.** Phase 7 expands the Index into the encyclopaedia (diet, habitat, known recipes, milestones) |
+| CurrencyService + IncomeService | Cash, passive income per second, offline earnings | **Kept.** Passive income is retuned to ~15% of earnings (Phase 4) |
+| PlotService + BlobService | 8 plots, 16-64 display slots, blob records | **Converted.** A plot becomes a ranch; slots become habitat capacity (Phase 2). Plot ownership and assignment stay |
+| UpgradeConfig + UpgradeService | Plot size, luck, backpack, income upgrades | **Kept.** Plot Size becomes Ranch Expansion. Blaster upgrades are added in Phase 3 |
+| BackpackService | Carries caught wild blobs home | **Becomes** the Blob Blaster's blob tank (Phase 3). The old prompt-collect stays as the fallback |
+| WildBlobService + SpawnConfig + SpawnRegionService | Biome spawns, rarity weights, nests, hidden spots, weather multipliers | **Kept.** Phase 3 swaps the collect prompt for suction, and Phase 7 adds food and resource spawns |
+| NurseryConfig + NurseryService | Breed species on your plot, timers saved | **Kept.** Phase 6 adds food costs and mutation-duplication limits |
+| WeatherService | Weather events every 15-20 min | **Kept.** Phase 8 adds weather-only discoveries |
+| BiomeConfig + BiomeService + island tools | 8 biomes, prices, barriers, unlock screen | **Kept.** Prices match the brief already |
+| FastTravelService + WorldMapController | Map, fog of war, fast travel | **Kept** |
+| DataService | Saves everything in DataStore `MergeABlob_v1`, session locks, Version field = 1 | **Extended** with a versioned migration to v2 (below) |
+| LeaderboardService | Top collectors | **Kept** |
+
+### Recipe audit
+
+- 2,016 foundation pairs (64 × 63 / 2). Every pair has exactly one recipe.
+- **2,013 pairs make a unique hybrid** (Gen 2). No two pairs make the same hybrid.
+- **3 pairs make an existing foundation species.** They are an alternative way to get that species and are not counted as new species:
+  - Basic + Aqua → Frost
+  - Basic + Flame → Lava
+  - Void + Sun → Eclipse
+- 16 curated advanced recipes (Gen 3-5).
+- **Unique species today: 2,093** (64 foundation + 2,013 hybrids + 16 advanced). RecipeTests checks this every time the server starts.
+- Target after Phase 5: 2,093 plus the new curated Gen 3-6 recipes. Each one is added to FusionConfig, and RecipeTests rejects duplicates or loops (a result can never be an ingredient of its own recipe chain).
+
+### Save data and migration (v1 → v2)
+
+The v1 save holds Cash, Blobs (Species, Mutation, SlotIndex, Locked), Discoveries, Upgrades, Backpack, Biomes, FusionHistory, Nursery, MapDiscovery, TotalPlayTime and FirstJoin.
+
+v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
+
+- **Each blob gains** Habitat (which pen), Fullness, Happiness, Energy, XP and Level. Old blobs are moved into a Standard Corral with full care stats at Level 1, so nobody loses a blob.
+- **New player fields:** Ranch (owned habitats and buildings), Tanks (Blob Blaster contents), Food, Gems, Research, Titans and Exploration.
+- Old fields are never deleted. A v1 server reading a v2 save ignores the new fields, because Migrate copies unknown keys through.
+
+### Decisions made for the brief (change any of them)
+
+- **Mastery on fusion:** the new blob starts at Level 1, plus a "legacy" bonus of 25% of both parents' total XP, capped at Level 10. It has its own fresh care stats. Mastery never changes species, rarity, generation or mutation.
+- **Mutations on fusion:** already in place. The result keeps the better parent mutation, and the server roll can only upgrade it. The roll happens once, when the server accepts the fusion, so cancelling and retrying can't reroll it.
+- **Offline care:** care stats are frozen while you are offline. Offline earnings stay as they are now (50% passive income, 4 h cap). Blobs never die; a hungry blob just produces less.
+- **Economy target:** about 70% from gems, 15% passive, 15% exploration, quests and discovery rewards. All values live in config and get tuned in Phase 10.
+- **Monetisation:** convenience and cosmetics only (storage, decorations, skins, extra nursery chambers, optional boosts). No paid random items, so the paid-random-item rules don't apply. All standard species can be earned for free.
+
+### What Claude can't make
+
+- **Front and rear artwork images for each species, and real 3D meshes.** Each species gets a name, a look description and an AI generation prompt in SpeciesConfig. In-game blobs stay as the generated placeholder models (body plus accessory, coloured from config) until meshes are imported.
+- **Audio ids and Robux product ids.** These come from the Creator Store and Creator Hub. Config slots are left for them.
+
+---
+
+## The phases
+
+| # | Phase | Main new pieces | Status |
+|---|---|---|---|
+| 1 | Inspect and preserve existing systems | This audit and the migration plan | Done |
+| 2 | Living blobs and ranch habitats | SpeciesConfig (diet, habitat, behaviour, gem, ability for all 64), HabitatConfig, RanchService, HabitatService, BlobBehaviourService (wander, bounce, blink, sleep, react; server-light, client-animated), care stats, Standard/Aquatic/Volcanic/Frozen/Shadow habitats, slots → habitat capacity, DataService v2 | Next |
+| 3 | Blob Blaster and inventory tanks | CaptureService, InventoryService, Blob Blaster tool (suction and fire, desktop and mobile buttons), tank capacity and range upgrades, prompt fallback | |
+| 4 | Food, feeding, Blob Gems and the economy | FoodConfig, food gardens, FeedingService (cooldowns, favourite food gives double gems), GemService, gem sell point, EconomyService (70/15/15 targets) | |
+| 5 | Fusion methods | Traditional (existing), Gem Fusion (research unlock), Advanced and Gen 6, mystery silhouettes, recipe hints, discovery animation | |
+| 6 | Mutations, mastery and Nursery | MasteryService (levels 1-50, production bonus, cosmetics), mutation overlays, Nursery food costs and duplication limits | |
+| 7 | Island ecosystems | Biome food sources and resources, encyclopaedia Index, milestone rewards | |
+| 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | |
+| 9 | Automation and crafting | Auto feeders, gem collectors, silos, auto-sell, equipment upgrades, crafting | |
+| 10 | Migration, multiplayer, balance and mobile | Full v1 → v2 save tests, 8-player test, economy tuning, mobile performance | |

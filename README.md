@@ -33,6 +33,24 @@ Each phase is tested in Studio before the next one starts. The plan changed on 2
 | 11 | Quests and achievements | Not started |
 | 12 | UI polish, mobile, monetisation (convenience and cosmetics only), final testing | Not started |
 
+Blob Island redesign (island/README.md): steps 1-7 installed (place v30). Terrain, Meadows sanctuary, landmarks, barriers and the unlock screen, nests, biome lighting, world map and fast travel.
+
+## Ranching and Fusion upgrade (current work)
+The person's 14 Dec brief makes ranching the main loop: Explore, Capture (Blob Blaster), Ranch, Feed, Collect Gems, Sell, Fuse, Upgrade. The full plan, audit and migration are in **docs/ranching.md**. Phases 9, 11 and 12 above fold into it.
+
+| Ranch phase | Scope | Status |
+|---|---|---|
+| 1 | Inspect and preserve existing systems (audit, recipe audit, v2 save plan) | Done |
+| 2 | Living blobs and ranch habitats | Next |
+| 3 | Blob Blaster and inventory tanks | Not started |
+| 4 | Food, feeding, Blob Gems, combined economy | Not started |
+| 5 | Traditional, Gem and Advanced fusion | Not started |
+| 6 | Mutations, mastery, Nursery | Not started |
+| 7 | Island ecosystems, encyclopaedia | Not started |
+| 8 | Titan Blobs, exploration rewards | Not started |
+| 9 | Automation, equipment, crafting | Not started |
+| 10 | Migration, multiplayer, balance, mobile | Not started |
+
 **Blob Island redesign (in progress, before Phase 9):** see `island/README.md`. Step 1 (terrain island and biome layout) installed.
 
 ## Repository layout
