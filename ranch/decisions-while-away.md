@@ -14,3 +14,10 @@
 9. Controls: hold left click (or the SUCK button) to suck, F (or FIRE) to shoot, UNLOAD to empty the tank at home. Phones get the same three buttons and aim with the camera centre.
 10. The tank fires blobs first-in, first-out. The old "Collect" prompt on wild blobs stays as a fallback.
 11. The Blaster model is a simple placeholder (green body, yellow nozzle, glass tank) until you do the art pass.
+12. Gem value = species income x feed cooldown x 70/15, so gems make about 70% of earnings and passive income about 15%. Favourite food doubles gems; happy blobs (80+) give x1.25, unhappy (<40) x0.75.
+13. Each pen has a gem basket at its east end: press E to collect, R to feed that pen. Baskets hold up to 500 gems.
+14. Gems can be sold anywhere from the 🍎 Food & Gems panel (no need to walk to a sell point).
+15. Food Stand sells 33 foods across 6 diets; prices scale with rarity of the diet. Feed all uses favourite food first, then the food you have most of.
+16. Every plot has a garden of 3 beds (carrot, apple, lettuce by default; R to change crop), growing every 20 s up to 12 each.
+17. Passive income now scales from 60% to 100% with blob happiness.
+18. Hunger only goes down while you are online, so nobody comes back to starving blobs.
