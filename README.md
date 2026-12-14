@@ -33,6 +33,8 @@ Each phase is tested in Studio before the next one starts. The plan changed on 2
 | 11 | Quests and achievements | Not started |
 | 12 | UI polish, mobile, monetisation (convenience and cosmetics only), final testing | Not started |
 
+**Blob Island redesign (in progress, before Phase 9):** see `island/README.md`. Step 1 (terrain island and biome layout) installed.
+
 ## Repository layout
 
 - `docs/design.md`: the full game design

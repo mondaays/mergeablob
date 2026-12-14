@@ -1,0 +1,46 @@
+# Blob Island redesign
+
+The person's open-world island brief, built in sub-steps. Phase 9 (Index UI) is on hold until the island is done.
+
+| Step | What | Status |
+|---|---|---|
+| 1 | Island terrain, coastline, elevation and biome layout | Installed and Play-tested (place v19) |
+| 2 | Blob Meadows and the player sanctuaries | Next |
+| 3 | Natural pathways and remaining biome terrain | Paths and base terrain done in step 1; landmarks next |
+| 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Not started (temporary seal gates in place) |
+| 5 | Biome-specific wild blob spawning | Spawning already uses the new terrain; spawn points/nests next |
+| 6 | Decoration, lighting and sound | Not started |
+| 7 | World map, secrets and fast travel | Not started |
+| 8 | Performance and multiplayer testing | Not started |
+
+## Step 1: what was built
+- **Terrain island** about 2,000 studs across in a 2,400-stud ocean (StreamingEnabled is on). Irregular coastline, beaches, sea cliffs under the high biomes, underwater shelf.
+- **Layout** (WorldConfig, shared by server and client): Blob Meadows in the middle with the flat sanctuary (radius 262, height 0) where the 8 plots already sit. The other biomes ring it, each reached by a winding path that leaves the sanctuary through a gap between plots:
+  Jungle ESE (22.5°), Coral Coast SSE (67.5°), Fruit Paradise WSW (157.5°), Candy Kingdom WNW (202.5°), Frozen Highlands NNW (247.5°), Cosmic Peaks NNE (292.5°, highest, ~140+ studs), Ember Valley ENE (337.5°, with a volcano and lava crater).
+- **Borders**: wobbly boundaries with rock ridges between biomes; paths cut canyons through them. Character max slope is 50° so the ridges can't be climbed.
+- **Biomes renamed/re-priced** (BiomeConfig): Fruit $2.5K, Jungle $15K, Coral Coast $75K, Ember Valley $250K, Frozen Highlands $1M (new, replaces Mystic Realm; saved "Mystic" unlocks become Frozen), Candy $5M, Cosmic Peaks $25M. All 64 foundation species are still placed, one biome each.
+- **BiomeService** now asks WorldConfig which biome a position is in (sends players out of locked biomes as before). **WildBlobService** picks spawn spots inside each biome on dry, gentle terrain by raycast.
+- Old floating biome islands, the square main-island part and 42 stray trees were removed.
+
+## Files
+| File | Location |
+|---|---|
+| WorldConfig.lua (new) | ReplicatedStorage > Shared |
+| BiomeConfig.lua (replaced) | ReplicatedStorage > Shared |
+| WorldGenerator.lua (new, edit tool) | ServerStorage > WorldTools |
+| WorldBuilder.lua (new, edit tool) | ServerStorage > WorldTools |
+| BiomeService.lua (patched) | ServerScriptService > Server > Services |
+| WildBlobService.lua (patched) | ServerScriptService > Server > Services |
+
+Rebuild the island after changing WorldConfig (Edit mode, command bar):
+```lua
+local B = require(game.ServerStorage.WorldTools.WorldBuilder)
+require(game.ServerStorage.WorldTools.WorldGenerator).Generate()
+B.BuildEntrances()
+```
+Studio caches required modules in the command bar: after editing a module, replace the instance (clone + destroy) before requiring it again.
+
+## Tests (step 1)
+- 4 of 4 spawn attempts succeeded in every biome, at believable heights (Meadows ~4, Coral ~0, Cosmic 150+).
+- Teleporting into locked Jungle sent the player home; unlocked Fruit Paradise was allowed and the biome label showed it.
+- No errors in Output.
