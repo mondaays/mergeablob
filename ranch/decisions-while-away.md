@@ -62,3 +62,14 @@
 55. The Gem Market machine sells your whole gem bag (only at your own ranch). The Nursery hut and Fusion Lab console open the same windows as the meadow ones, and the Workshop building opens the Workshop.
 56. Most buildings are solid; fences, paths, flowers and corral energy walls are walk-through so you can always reach your blobs.
 57. Unclaimed ranches show a Starter ranch with 2 empty corrals and a "Free Ranch" sign.
+
+World expansion (Phase 1)
+58. Island is about 5,600 studs across (ocean to 6,300). The hub and plaza stay in the middle; the 8 ranches sit around it with their gates 640 studs out; biomes are about 2,000 studs out and each is roughly 1,400 studs wide.
+59. Each ranch has room for a 400 x 400 Master Sanctuary from the start, so growing never moves anything. Tiers: Starter 4 habitats, Expanded 8, Advanced 12, Expert 15, Master Sanctuary 18 (never more). Ranch Size costs $2.5K / $75K / $2.5M / $25M (placeholders).
+60. New "Habitat Size" upgrade: 4 -> 8 blobs per habitat for $10K / $100K / $1M / $10M (placeholders). Max is 18 x 8 = 144 blobs.
+61. Old saves: Ranch Size levels carry over (old 16/32/48 blobs = 4/8/12 habitats of 4). The old top level (64 blobs) becomes 15 habitats plus a free Habitat Size level, so nobody loses space. Your save is now an Expanded Ranch (8 habitats of 4).
+62. Every ranch now has a garage (with the pad vehicles will appear on); Advanced adds the Blob Exchange terminal and a second garden; Master adds a grand fountain.
+63. Bigger biomes got about 4.5x more trees and props, 8 nests each (was 3), and more wild blobs at once (Meadows 30, others 24).
+64. Added 5 waterfalls (where each river starts), a crystal cave in every biome and 10 forest groves in the outer meadow. They're placeholder art like everything else.
+65. Wild blobs never spawn inside a ranch.
+66. The world map now covers the whole bigger island. Old map exploration progress is kept but lines up with the new, bigger grid, so a few squares may show as explored in the wrong place.

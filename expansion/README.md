@@ -2,7 +2,7 @@
 
 Brief: person's "World Expansion and Vehicle Update" + "Ranch Capacity and Blob Exchange Update" (Dec 14).
 
-## Phase 1: world scale and ranch allocation (in progress)
+## Phase 1: world scale and ranch allocation (done, place v57)
 
 Done (place v55):
 - WorldConfig / WorldGenerator (ServerStorage.WorldTools): island radius 2800, ocean 3152 (multiple of 4), sanctuary 1120, biomes moved out to ~2000 studs, rivers (WorldConfig.Rivers), strip-based generation with `WorldGenProgress` attribute.
@@ -17,4 +17,12 @@ Done (place v55):
 
 Tested in Play: tiers 1-5 give 4/8/12/15/18 habitats, open slots = habitats x size, baskets per habitat, locked next-tier platforms; owner's save loaded (13 blobs).
 
-Next: rebuild meadow, biome decor, barriers, spawn regions and map scale for the bigger world.
+World content (place v57):
+- MeadowsBuilder: scatter in the hub ring (160-600) and outer meadow at the old density, ranch footprints kept clear.
+- BiomeBuilder: prop counts x max(1, (Radius/260)^2 x 0.6).
+- SpawnRegionBuilder NESTS_PER_BIOME 8 (64 nests + 8 hidden). BiomeConfig MaxWild 30 / 24.
+- NatureBuilder (new, WorldTools): waterfalls at river sources, a crystal cave per biome, 10 groves.
+- WorldBuilder.BuildEntrances, BarrierBuilder rebuilt. FastTravelService / WorldMapController WORLD_HALF 3152.
+- WildBlobService: insideRanch() check, wild blobs never spawn in a ranch footprint.
+
+Next: Phase 2 roads.

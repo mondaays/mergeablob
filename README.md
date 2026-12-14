@@ -54,6 +54,19 @@ The person's 14 Dec brief makes ranching the main loop: Explore, Capture (Blob B
 ## Ranch base redesign (14 Dec, place v51)
 Every plot is now a personal blob ranch (see **ranchbase/README.md**): rounded ranch house, plaza fountain, energy-wall corrals, Fusion Lab with two chambers, food garden, nursery, gem market, gate arch, landscaping. 8 ranches at 45° steps (entrance radius 190). Stages: Starter 64x64 (16 blobs, 2 corrals), Advanced 96x96 (32, 4 corrals + storage and silo), Expert 128x128 (48/64, 6/8 corrals + Workshop and habitat garden). Corrals are 8 slots each (8 corrals of 8). The central meadow grew from radius 262 to 350 and every biome moved 90 studs out. Max Players stays 8.
 
+## World Expansion and Vehicle Update (14 Dec, current work)
+See **expansion/README.md**. 6,000-stud world, 8 ranches with five tiers (Starter 4 / Expanded 8 / Advanced 12 / Expert 15 / Master Sanctuary 18 habitats, 4-8 blobs each), vehicles, Blob Exchange.
+
+| Expansion phase | Scope | Status |
+|---|---|---|
+| 1 | World scale, terrain, ranch tiers and habitats, biome decor, waterfalls, caves (place v57) | Done |
+| 2 | Roads, trails, bridges, tunnels, passes | Next |
+| 3 | Blob Exchange, valuation, selling UI, locks, daily contracts, economy | To do |
+| 4 | Blob Buggy | To do |
+| 5 | Hoverbike | To do |
+| 6 | Blob Motors, vehicle upgrades, colours, garage, saving | To do |
+| 7 | StreamingEnabled and performance | To do |
+
 **Blob Island redesign (in progress, before Phase 9):** see `island/README.md`. Step 1 (terrain island and biome layout) installed.
 
 ## Repository layout
