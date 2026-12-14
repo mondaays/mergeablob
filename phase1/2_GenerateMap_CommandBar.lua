@@ -120,7 +120,9 @@ local function billboard(adornee: BasePart, name: string, text: string, color: C
 	local gui = Instance.new("BillboardGui")
 	gui.Name = name
 	gui.Size = UDim2.fromScale(width, width * 0.4)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	-- The offset is measured in the part's own axes, so convert "straight up"
+	-- into them (pads are tipped-over cylinders whose own up is sideways).
+	gui.StudsOffsetWorldSpace = adornee.CFrame:VectorToObjectSpace(Vector3.new(0, height, 0))
 	gui.AlwaysOnTop = false
 	gui.MaxDistance = 150
 	gui.LightInfluence = 0

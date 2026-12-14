@@ -17,7 +17,7 @@ Each phase is confirmed working in Studio before the next one starts.
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Folder structure and map generation | Delivered, waiting for Studio test |
+| 1 | Folder structure and map generation | Installed in Studio and Play-tested (place version 5) |
 | 2 | Plot ownership, blob models and blob spawning | Not started |
 | 3 | Cash, purchasing, merging and passive income | Not started |
 | 4 | Main UI and mobile controls | Not started |
