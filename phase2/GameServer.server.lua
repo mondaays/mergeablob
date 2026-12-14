@@ -1,7 +1,7 @@
 -- GameServer (Script)
 -- Location: ServerScriptService > Server > GameServer
 -- Starts the server side of the game and handles players joining and leaving.
--- Phase 2: plot ownership, starting blobs and wild blobs around the island.
+-- Now: plot ownership, wild blobs, species discovery and the fusion core.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,17 +10,31 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
+local RecipeBook = require(Shared:WaitForChild("Modules"):WaitForChild("RecipeBook"))
 
 local Services = script.Parent:WaitForChild("Services")
 local PlotService = require(Services:WaitForChild("PlotService"))
 local BlobService = require(Services:WaitForChild("BlobService"))
+local DiscoveryService = require(Services:WaitForChild("DiscoveryService"))
 local WildBlobService = require(Services:WaitForChild("WildBlobService"))
+local _FusionService = require(Services:WaitForChild("FusionService")) -- used from Phase 3
 
 local TAG = "[Merge a Blob]"
 
--- TESTING ONLY: set to true to get one blob of every level (1 to 15) when you
--- press Play in Studio, so you can see all the designs. Has no effect in a live game.
-local DEBUG_SHOW_ALL_BLOBS = false
+-- TESTING ONLY (Studio): give every new player one of each of the 16
+-- prototype species, so you can try fusions straight away.
+local DEBUG_GIVE_PROTOTYPE_SPECIES = false
+
+-- Run the recipe tests every time you press Play in Studio
+if RunService:IsStudio() then
+	local tests = script.Parent:FindFirstChild("Tests")
+	local recipeTests = tests and tests:FindFirstChild("RecipeTests")
+	if recipeTests then
+		task.spawn(function()
+			require(recipeTests).Run()
+		end)
+	end
+end
 
 PlotService.Init()
 WildBlobService.Init()
@@ -32,20 +46,20 @@ local function onPlayerAdded(player: Player)
 		player:Kick("Sorry, this server is full. Please join another server.")
 		return
 	end
+	DiscoveryService.InitPlayer(player)
 
 	-- Phase 5 will load saved blobs here. New players start with
 	-- EconomyConfig.StartingBlobs (empty by default: they catch wild blobs instead).
-	local levels = EconomyConfig.StartingBlobs
-	if DEBUG_SHOW_ALL_BLOBS and RunService:IsStudio() then
-		levels = {}
-		for level = 1, BlobConfig.MaxLevel do
-			table.insert(levels, level)
-		end
+	local starting = EconomyConfig.StartingBlobs
+	if DEBUG_GIVE_PROTOTYPE_SPECIES and RunService:IsStudio() then
+		starting = BlobConfig.PrototypeSpecies
 	end
-	for _, level in levels do
-		local _, problem = BlobService.SpawnBlob(player, level)
-		if problem then
-			warn(TAG, "Could not give", player.Name, "a Level", level, "blob:", problem)
+	for _, speciesId in starting do
+		if type(speciesId) == "string" then
+			local _, problem = BlobService.SpawnBlob(player, speciesId)
+			if problem then
+				warn(TAG, "Could not give", player.Name, speciesId, problem)
+			end
 		end
 	end
 
@@ -54,6 +68,7 @@ end
 
 local function onPlayerRemoving(player: Player)
 	BlobService.ClearPlayer(player)
+	DiscoveryService.ClearPlayer(player)
 	PlotService.ReleasePlot(player)
 end
 
@@ -66,4 +81,13 @@ end
 
 WildBlobService.Start()
 
-print(TAG, "Phase 2 server ready:", #PlotService.GetAllPlots(), "plots,", WildBlobService.Count(), "wild blobs.")
+print(
+	TAG,
+	string.format(
+		"Server ready: %d plots, %d foundation species, %d fusion recipes, %d wild blobs.",
+		#PlotService.GetAllPlots(),
+		#RecipeBook.GetFoundations(),
+		RecipeBook.CountRecipes(),
+		WildBlobService.Count()
+	)
+)

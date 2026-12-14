@@ -61,110 +61,168 @@ getOrCreate(shared, "Folder", "Modules") -- BlobModelGenerator goes here in Phas
 makeScript(shared, "ModuleScript", "BlobConfig", [==[
 -- BlobConfig (ModuleScript)
 -- Location: ReplicatedStorage > Shared > BlobConfig
--- Every blob level in the game. Change names, colours or income here and
--- every other script picks up the change automatically.
-
-export type BlobLevel = {
-	Level: number,
-	Name: string,
-	Emoji: string,
-	Rarity: string,
-	Income: number, -- cash per second, before mutations and multipliers
-	Color: Color3, -- main body colour
-	SecondaryColor: Color3, -- accents, highlights and particles
-	Material: Enum.Material,
-	Glow: boolean, -- adds a soft light and highlight
-	Particles: boolean, -- adds sparkle particles
-}
+-- The 64 foundation blob species, their categories and rarities.
+-- Hybrids (two species fused together) are built from this data by RecipeBook.
+--
+-- Each foundation species has:
+--   Id         short unique id, never change it once players have saved data
+--   Name       display name ("Ice Cream" becomes "Ice Cream Blob")
+--   Adjective  used when this species is the "flavour" in a hybrid name ("Frosty Cat Blob")
+--   Rarity     Common, Uncommon, Rare, Epic, Legendary, Mythical or Divine
+--   Color / Secondary  placeholder colours until real designs are made
 
 local BlobConfig = {}
 
-BlobConfig.MaxLevel = 15
+BlobConfig.RarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythical", "Divine" }
 
-BlobConfig.RarityColors = {
-	Common = Color3.fromRGB(200, 200, 200),
-	Uncommon = Color3.fromRGB(90, 220, 110),
-	Rare = Color3.fromRGB(70, 150, 255),
-	Epic = Color3.fromRGB(180, 90, 255),
-	Legendary = Color3.fromRGB(255, 190, 40),
-	Mythical = Color3.fromRGB(255, 80, 160),
-	Divine = Color3.fromRGB(255, 245, 190),
-	Secret = Color3.fromRGB(40, 40, 40),
-	Ultimate = Color3.fromRGB(255, 60, 60),
+-- Income is cash per second for a foundation species of that rarity.
+-- SpawnWeight is how often wild blobs of that rarity appear (bigger = more often).
+BlobConfig.Rarities = {
+	Common = { Income = 1, SpawnWeight = 100, Color = Color3.fromRGB(200, 200, 200) },
+	Uncommon = { Income = 3, SpawnWeight = 35, Color = Color3.fromRGB(90, 220, 110) },
+	Rare = { Income = 10, SpawnWeight = 10, Color = Color3.fromRGB(70, 150, 255) },
+	Epic = { Income = 30, SpawnWeight = 3, Color = Color3.fromRGB(180, 90, 255) },
+	Legendary = { Income = 100, SpawnWeight = 0.8, Color = Color3.fromRGB(255, 190, 40) },
+	Mythical = { Income = 300, SpawnWeight = 0.2, Color = Color3.fromRGB(255, 80, 160) },
+	Divine = { Income = 1000, SpawnWeight = 0.04, Color = Color3.fromRGB(255, 250, 200) },
 }
 
-local function level(
-	n: number,
-	name: string,
-	emoji: string,
-	rarity: string,
-	income: number,
-	color: Color3,
-	secondary: Color3,
-	material: Enum.Material,
-	glow: boolean,
-	particles: boolean
-): BlobLevel
+-- Kept for older scripts: rarity name -> colour
+BlobConfig.RarityColors = {}
+for name, data in BlobConfig.Rarities do
+	BlobConfig.RarityColors[name] = data.Color
+end
+
+BlobConfig.Categories = { "Elemental", "Fruit", "Animal", "Aquatic", "Food", "Nature", "Fantasy", "Cosmic" }
+
+-- Hybrid income = (parent A income + parent B income) x this
+BlobConfig.HybridIncomeMultiplier = 2.5
+
+-- In hybrid names, the species from the category with the LOWEST number
+-- becomes the noun ("Lemon Cat"), the other becomes the adjective.
+BlobConfig.NounPriority = {
+	Animal = 1,
+	Aquatic = 1,
+	Fantasy = 2,
+	Fruit = 3,
+	Food = 4,
+	Nature = 5,
+	Elemental = 6,
+	Cosmic = 7,
+}
+
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+
+local function species(id, name, adjective, emoji, category, rarity, color, secondary)
 	return {
-		Level = n,
+		Id = id,
 		Name = name,
+		Adjective = adjective,
 		Emoji = emoji,
+		Category = category,
 		Rarity = rarity,
-		Income = income,
 		Color = color,
-		SecondaryColor = secondary,
-		Material = material,
-		Glow = glow,
-		Particles = particles,
+		Secondary = secondary,
 	}
 end
 
-local SMOOTH = Enum.Material.SmoothPlastic
-local NEON = Enum.Material.Neon
-local GLASS = Enum.Material.Glass
-local ICE = Enum.Material.Ice
-local FOIL = Enum.Material.Foil
-
-BlobConfig.Levels = {
-	level(1, "Basic Blob", "🟢", "Common", 1, Color3.fromRGB(110, 220, 90), Color3.fromRGB(170, 255, 150), SMOOTH, false, false),
-	level(2, "Aqua Blob", "🔵", "Common", 3, Color3.fromRGB(60, 150, 255), Color3.fromRGB(150, 210, 255), SMOOTH, false, false),
-	level(3, "Lemon Blob", "🟡", "Uncommon", 9, Color3.fromRGB(255, 225, 60), Color3.fromRGB(255, 250, 170), SMOOTH, false, false),
-	level(4, "Flame Blob", "🟠", "Uncommon", 27, Color3.fromRGB(255, 130, 40), Color3.fromRGB(255, 220, 90), SMOOTH, false, true),
-	level(5, "Toxic Blob", "🟣", "Rare", 81, Color3.fromRGB(150, 60, 220), Color3.fromRGB(120, 255, 90), SMOOTH, false, true),
-	level(6, "Frost Blob", "🧊", "Rare", 243, Color3.fromRGB(170, 235, 255), Color3.fromRGB(255, 255, 255), ICE, true, true),
-	level(7, "Chocolate Blob", "🍫", "Epic", 729, Color3.fromRGB(120, 70, 40), Color3.fromRGB(240, 200, 160), SMOOTH, false, true),
-	level(8, "Rainbow Blob", "🌈", "Epic", 2187, Color3.fromRGB(255, 90, 170), Color3.fromRGB(90, 200, 255), SMOOTH, true, true),
-	level(9, "Royal Blob", "👑", "Legendary", 6561, Color3.fromRGB(240, 190, 40), Color3.fromRGB(130, 50, 200), FOIL, true, true),
-	level(10, "Diamond Blob", "💎", "Legendary", 19683, Color3.fromRGB(80, 240, 255), Color3.fromRGB(230, 255, 255), GLASS, true, true),
-	level(11, "Galaxy Blob", "🌌", "Mythical", 59049, Color3.fromRGB(70, 30, 130), Color3.fromRGB(200, 150, 255), SMOOTH, true, true),
-	level(12, "Celestial Blob", "☀️", "Divine", 177147, Color3.fromRGB(255, 250, 235), Color3.fromRGB(255, 205, 70), SMOOTH, true, true),
-	level(13, "Void Blob", "🕳️", "Secret", 531441, Color3.fromRGB(20, 15, 30), Color3.fromRGB(160, 60, 255), SMOOTH, true, true),
-	level(14, "Cosmic Blob", "🪐", "Secret", 1594323, Color3.fromRGB(30, 40, 110), Color3.fromRGB(255, 120, 220), SMOOTH, true, true),
-	level(15, "God Blob", "⚡", "Ultimate", 4782969, Color3.fromRGB(255, 215, 60), Color3.fromRGB(255, 255, 200), NEON, true, true),
+-- stylua: ignore
+BlobConfig.Foundations = {
+	-- Elemental
+	species("basic", "Basic", "Plain", "🟢", "Elemental", "Common", rgb(110, 220, 90), rgb(170, 255, 150)),
+	species("aqua", "Aqua", "Aqua", "💧", "Elemental", "Common", rgb(60, 150, 255), rgb(150, 210, 255)),
+	species("flame", "Flame", "Fiery", "🔥", "Elemental", "Common", rgb(255, 120, 40), rgb(255, 220, 90)),
+	species("frost", "Frost", "Frosty", "❄️", "Elemental", "Uncommon", rgb(170, 235, 255), rgb(255, 255, 255)),
+	species("earth", "Earth", "Rocky", "🪨", "Elemental", "Common", rgb(140, 100, 60), rgb(110, 180, 80)),
+	species("wind", "Wind", "Breezy", "🌪️", "Elemental", "Uncommon", rgb(200, 240, 230), rgb(255, 255, 255)),
+	species("lightning", "Lightning", "Electric", "⚡", "Elemental", "Rare", rgb(255, 235, 60), rgb(120, 160, 255)),
+	species("lava", "Lava", "Molten", "🌋", "Elemental", "Rare", rgb(200, 50, 20), rgb(255, 160, 40)),
+	-- Fruit
+	species("apple", "Apple", "Apple", "🍎", "Fruit", "Common", rgb(230, 40, 50), rgb(90, 180, 60)),
+	species("banana", "Banana", "Banana", "🍌", "Fruit", "Common", rgb(255, 225, 80), rgb(140, 100, 50)),
+	species("strawberry", "Strawberry", "Strawberry", "🍓", "Fruit", "Common", rgb(240, 60, 80), rgb(80, 190, 70)),
+	species("watermelon", "Watermelon", "Melon", "🍉", "Fruit", "Uncommon", rgb(60, 170, 70), rgb(255, 90, 100)),
+	species("lemon", "Lemon", "Lemon", "🍋", "Fruit", "Common", rgb(255, 230, 60), rgb(255, 250, 180)),
+	species("blueberry", "Blueberry", "Blueberry", "🫐", "Fruit", "Uncommon", rgb(70, 80, 200), rgb(150, 160, 255)),
+	species("pineapple", "Pineapple", "Pineapple", "🍍", "Fruit", "Rare", rgb(250, 200, 50), rgb(70, 160, 60)),
+	species("cherry", "Cherry", "Cherry", "🍒", "Fruit", "Uncommon", rgb(180, 20, 40), rgb(80, 150, 50)),
+	-- Animal
+	species("cat", "Cat", "Kitty", "🐱", "Animal", "Common", rgb(250, 170, 80), rgb(255, 240, 220)),
+	species("dog", "Dog", "Puppy", "🐶", "Animal", "Common", rgb(200, 150, 100), rgb(120, 80, 50)),
+	species("bunny", "Bunny", "Bunny", "🐰", "Animal", "Common", rgb(245, 235, 240), rgb(255, 170, 200)),
+	species("fox", "Fox", "Foxy", "🦊", "Animal", "Uncommon", rgb(240, 120, 40), rgb(255, 255, 255)),
+	species("bear", "Bear", "Bear", "🐻", "Animal", "Uncommon", rgb(140, 90, 50), rgb(200, 160, 120)),
+	species("panda", "Panda", "Panda", "🐼", "Animal", "Rare", rgb(245, 245, 245), rgb(30, 30, 30)),
+	species("monkey", "Monkey", "Monkey", "🐵", "Animal", "Uncommon", rgb(150, 100, 60), rgb(240, 200, 160)),
+	species("tiger", "Tiger", "Tiger", "🐯", "Animal", "Rare", rgb(255, 150, 30), rgb(30, 30, 30)),
+	-- Aquatic
+	species("shark", "Shark", "Shark", "🦈", "Aquatic", "Rare", rgb(110, 140, 170), rgb(240, 240, 250)),
+	species("octopus", "Octopus", "Octo", "🐙", "Aquatic", "Uncommon", rgb(230, 100, 150), rgb(255, 190, 210)),
+	species("dolphin", "Dolphin", "Dolphin", "🐬", "Aquatic", "Uncommon", rgb(100, 170, 230), rgb(220, 240, 255)),
+	species("turtle", "Turtle", "Turtle", "🐢", "Aquatic", "Common", rgb(90, 160, 80), rgb(160, 120, 60)),
+	species("jellyfish", "Jellyfish", "Jelly", "🪼", "Aquatic", "Uncommon", rgb(240, 150, 255), rgb(200, 240, 255)),
+	species("crab", "Crab", "Crabby", "🦀", "Aquatic", "Common", rgb(230, 80, 50), rgb(255, 180, 140)),
+	species("axolotl", "Axolotl", "Axolotl", "🦎", "Aquatic", "Epic", rgb(255, 170, 200), rgb(255, 100, 150)),
+	species("whale", "Whale", "Whale", "🐋", "Aquatic", "Epic", rgb(60, 90, 170), rgb(200, 220, 240)),
+	-- Food
+	species("chocolate", "Chocolate", "Chocolate", "🍫", "Food", "Common", rgb(120, 70, 40), rgb(240, 200, 160)),
+	species("donut", "Donut", "Donut", "🍩", "Food", "Common", rgb(230, 180, 120), rgb(255, 120, 180)),
+	species("pizza", "Pizza", "Pizza", "🍕", "Food", "Uncommon", rgb(250, 200, 90), rgb(220, 60, 40)),
+	species("cookie", "Cookie", "Cookie", "🍪", "Food", "Common", rgb(210, 160, 100), rgb(90, 60, 40)),
+	species("icecream", "Ice Cream", "Sundae", "🍦", "Food", "Uncommon", rgb(255, 240, 220), rgb(255, 170, 200)),
+	species("honey", "Honey", "Honey", "🍯", "Food", "Uncommon", rgb(255, 190, 40), rgb(255, 230, 140)),
+	species("marshmallow", "Marshmallow", "Fluffy", "🍡", "Food", "Rare", rgb(255, 245, 250), rgb(255, 200, 220)),
+	species("candy", "Candy", "Candy", "🍬", "Food", "Common", rgb(255, 110, 190), rgb(120, 220, 255)),
+	-- Nature
+	species("flower", "Flower", "Flower", "🌸", "Nature", "Common", rgb(255, 160, 210), rgb(255, 230, 100)),
+	species("mushroom", "Mushroom", "Mushroom", "🍄", "Nature", "Common", rgb(220, 60, 60), rgb(255, 250, 240)),
+	species("cactus", "Cactus", "Prickly", "🌵", "Nature", "Uncommon", rgb(80, 170, 90), rgb(255, 120, 170)),
+	species("bamboo", "Bamboo", "Bamboo", "🎋", "Nature", "Uncommon", rgb(150, 200, 80), rgb(90, 140, 50)),
+	species("leaf", "Leaf", "Leafy", "🍃", "Nature", "Common", rgb(90, 200, 90), rgb(40, 130, 50)),
+	species("moss", "Moss", "Mossy", "🌿", "Nature", "Common", rgb(100, 140, 60), rgb(170, 200, 110)),
+	species("crystal", "Crystal", "Crystal", "💎", "Nature", "Epic", rgb(150, 240, 255), rgb(220, 180, 255)),
+	species("cloud", "Cloud", "Cloudy", "☁️", "Nature", "Rare", rgb(240, 245, 255), rgb(180, 210, 255)),
+	-- Fantasy
+	species("dragon", "Dragon", "Dragon", "🐉", "Fantasy", "Legendary", rgb(60, 170, 90), rgb(255, 200, 60)),
+	species("unicorn", "Unicorn", "Unicorn", "🦄", "Fantasy", "Epic", rgb(255, 240, 255), rgb(200, 150, 255)),
+	species("ghost", "Ghost", "Ghostly", "👻", "Fantasy", "Rare", rgb(230, 235, 255), rgb(150, 160, 220)),
+	species("demon", "Demon", "Demonic", "😈", "Fantasy", "Epic", rgb(170, 30, 50), rgb(60, 10, 20)),
+	species("angel", "Angel", "Angelic", "😇", "Fantasy", "Legendary", rgb(255, 255, 240), rgb(255, 215, 90)),
+	species("fairy", "Fairy", "Fairy", "🧚", "Fantasy", "Rare", rgb(200, 255, 220), rgb(255, 170, 240)),
+	species("phoenix", "Phoenix", "Phoenix", "🐦", "Fantasy", "Legendary", rgb(255, 90, 30), rgb(255, 220, 60)),
+	species("slimeking", "Slime King", "Royal", "👑", "Fantasy", "Mythical", rgb(120, 230, 90), rgb(255, 210, 60)),
+	-- Cosmic
+	species("moon", "Moon", "Lunar", "🌙", "Cosmic", "Epic", rgb(220, 225, 240), rgb(140, 150, 190)),
+	species("sun", "Sun", "Solar", "☀️", "Cosmic", "Legendary", rgb(255, 210, 60), rgb(255, 140, 30)),
+	species("star", "Star", "Starry", "⭐", "Cosmic", "Rare", rgb(255, 240, 120), rgb(255, 255, 255)),
+	species("galaxy", "Galaxy", "Cosmic", "🌌", "Cosmic", "Legendary", rgb(70, 30, 130), rgb(200, 150, 255)),
+	species("void", "Void", "Void", "🕳️", "Cosmic", "Mythical", rgb(20, 15, 30), rgb(160, 60, 255)),
+	species("cosmic", "Cosmic", "Astral", "🪐", "Cosmic", "Mythical", rgb(30, 40, 110), rgb(255, 120, 220)),
+	species("meteor", "Meteor", "Meteor", "☄️", "Cosmic", "Epic", rgb(120, 90, 80), rgb(255, 140, 40)),
+	species("eclipse", "Eclipse", "Eclipse", "🌑", "Cosmic", "Divine", rgb(15, 15, 20), rgb(255, 200, 80)),
 }
 
--- Returns the config for a level, or nil if the level does not exist.
-function BlobConfig.Get(levelNumber: number): BlobLevel?
-	return BlobConfig.Levels[levelNumber]
-end
+-- The 16-species prototype. Only these spawn while SpawnConfig.UsePrototypeSpecies is true.
+BlobConfig.PrototypeSpecies = {
+	"basic", "aqua", "flame", "frost",
+	"lemon", "strawberry", "banana",
+	"cat", "bunny", "monkey",
+	"shark",
+	"chocolate", "honey",
+	"flower",
+	"dragon", "galaxy",
+}
 
--- Base income per second for a level (0 for an invalid level).
-function BlobConfig.GetIncome(levelNumber: number): number
-	local data = BlobConfig.Levels[levelNumber]
-	return if data then data.Income else 0
-end
-
--- True when the level is a real blob level.
-function BlobConfig.IsValidLevel(levelNumber: any): boolean
-	return type(levelNumber) == "number"
-		and levelNumber == math.floor(levelNumber)
-		and levelNumber >= 1
-		and levelNumber <= BlobConfig.MaxLevel
-end
-
--- True when two blobs of this level can merge (the top level cannot).
-function BlobConfig.CanMerge(levelNumber: number): boolean
-	return BlobConfig.IsValidLevel(levelNumber) and levelNumber < BlobConfig.MaxLevel
+-- Index of a rarity (Common = 1 ... Divine = 7)
+function BlobConfig.GetRarityIndex(rarity: string): number
+	for index, name in BlobConfig.RarityOrder do
+		if name == rarity then
+			return index
+		end
+	end
+	return 1
 end
 
 return BlobConfig
@@ -187,7 +245,7 @@ EconomyConfig.StartingBlobs = {} -- start with no blobs: catch wild ones (see Sp
 
 -- Buying blobs
 EconomyConfig.BlobPrice = 50
-EconomyConfig.BuyBlobLevel = 1
+EconomyConfig.BuyBlobGivesRandomSpecies = true -- Buy Blob gives a random wild-pool species (Phase 3)
 
 -- Plot slots
 EconomyConfig.StartingSlots = 16
@@ -241,14 +299,15 @@ return EconomyConfig
 makeScript(shared, "ModuleScript", "MutationConfig", [==[
 -- MutationConfig (ModuleScript)
 -- Location: ReplicatedStorage > Shared > MutationConfig
--- Mutation chances and income multipliers. Chances are percentages and
--- should add up to 100. Rolls happen on the server only.
+-- Mutations are separate from species: any blob can carry any mutation.
+-- Chances are percentages and should add up to 100. Rolls happen on the
+-- server only, after a successful fusion.
 
 export type Mutation = {
 	Name: string,
 	Chance: number, -- percent
-	Multiplier: number,
-	Color: Color3, -- tint used for effects and UI labels
+	Multiplier: number, -- income multiplier
+	Color: Color3, -- tint for effects and UI labels
 }
 
 local MutationConfig = {}
@@ -259,11 +318,16 @@ MutationConfig.Default = "Normal"
 MutationConfig.ExcludeMutatedFromAutoMerge = true
 
 MutationConfig.List = {
-	{ Name = "Normal", Chance = 90, Multiplier = 1, Color = Color3.fromRGB(255, 255, 255) },
-	{ Name = "Shiny", Chance = 6, Multiplier = 2, Color = Color3.fromRGB(180, 240, 255) },
-	{ Name = "Golden", Chance = 3, Multiplier = 5, Color = Color3.fromRGB(255, 205, 50) },
-	{ Name = "Glitched", Chance = 0.9, Multiplier = 10, Color = Color3.fromRGB(0, 255, 140) },
-	{ Name = "Corrupted", Chance = 0.1, Multiplier = 25, Color = Color3.fromRGB(200, 20, 60) },
+	{ Name = "Normal", Chance = 80, Multiplier = 1, Color = Color3.fromRGB(255, 255, 255) },
+	{ Name = "Shiny", Chance = 10, Multiplier = 2, Color = Color3.fromRGB(180, 240, 255) },
+	{ Name = "Golden", Chance = 5, Multiplier = 3, Color = Color3.fromRGB(255, 205, 50) },
+	{ Name = "Frozen", Chance = 2, Multiplier = 5, Color = Color3.fromRGB(160, 230, 255) },
+	{ Name = "Rainbow", Chance = 1.5, Multiplier = 8, Color = Color3.fromRGB(255, 120, 220) },
+	{ Name = "Glitched", Chance = 0.8, Multiplier = 12, Color = Color3.fromRGB(0, 255, 140) },
+	{ Name = "Radioactive", Chance = 0.4, Multiplier = 20, Color = Color3.fromRGB(150, 255, 50) },
+	{ Name = "Corrupted", Chance = 0.2, Multiplier = 35, Color = Color3.fromRGB(130, 40, 200) },
+	{ Name = "Celestial", Chance = 0.09, Multiplier = 50, Color = Color3.fromRGB(255, 220, 110) },
+	{ Name = "Divine", Chance = 0.01, Multiplier = 100, Color = Color3.fromRGB(255, 255, 255) },
 } :: { Mutation }
 
 local byName: { [string]: Mutation } = {}
@@ -336,10 +400,7 @@ local function check(ok: boolean, message: string)
 end
 
 -- Config checks
-check(#BlobConfig.Levels == BlobConfig.MaxLevel, "BlobConfig should have " .. BlobConfig.MaxLevel .. " levels")
-for i, data in BlobConfig.Levels do
-	check(data.Level == i, "Blob level " .. i .. " has the wrong Level number")
-end
+check(#BlobConfig.Foundations == 64, "BlobConfig should have 64 foundation species")
 
 local chanceTotal = 0
 for _, mutation in MutationConfig.List do
@@ -378,14 +439,12 @@ if problems == 0 then
 	print(
 		TAG,
 		string.format(
-			"Phase 1 OK: %d blob levels, %d mutations, %d plots with %d/%d slots. Top blob: %s ($%d/sec).",
-			#BlobConfig.Levels,
+			"Phase 1 OK: %d foundation species, %d mutations, %d plots with %d/%d slots.",
+			#BlobConfig.Foundations,
 			#MutationConfig.List,
 			plotCount,
 			EconomyConfig.StartingSlots,
-			EconomyConfig.MaxSlots,
-			BlobConfig.Levels[BlobConfig.MaxLevel].Name,
-			BlobConfig.Levels[BlobConfig.MaxLevel].Income
+			EconomyConfig.MaxSlots
 		)
 	)
 else
@@ -416,7 +475,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
 
-print("[Merge a Blob] Client ready. It can see " .. #BlobConfig.Levels .. " blob levels.")
+print("[Merge a Blob] Client ready. It can see " .. #BlobConfig.Foundations .. " foundation species.")
 ]==])
 
 -- Eight players per server (Studio may not allow this from a script; Game Settings works too)

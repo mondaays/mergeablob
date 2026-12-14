@@ -1,6 +1,7 @@
 -- BlobAnimator (ModuleScript)
 -- Location: StarterPlayer > StarterPlayerScripts > Client > Controllers > BlobAnimator
--- Makes every blob near the camera gently bounce and squish. Runs only on
+-- Makes every blob near the camera gently bounce and sway. Also runs the
+-- Rainbow and Glitched mutation effects. Runs only on
 -- each player's own computer, so it costs the server nothing.
 
 local RunService = game:GetService("RunService")

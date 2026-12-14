@@ -8,4 +8,4 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
 
-print("[Merge a Blob] Client ready. It can see " .. #BlobConfig.Levels .. " blob levels.")
+print("[Merge a Blob] Client ready. It can see " .. #BlobConfig.Foundations .. " foundation species.")

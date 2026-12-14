@@ -7,15 +7,16 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
 local MutationConfig = require(Shared:WaitForChild("MutationConfig"))
-local BlobModelGenerator = require(Shared:WaitForChild("Modules"):WaitForChild("BlobModelGenerator"))
+local Modules = Shared:WaitForChild("Modules")
+local RecipeBook = require(Modules:WaitForChild("RecipeBook"))
+local BlobModelGenerator = require(Modules:WaitForChild("BlobModelGenerator"))
 
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 
 export type BlobRecord = {
 	Id: string,
-	Level: number,
+	Species: string, -- species id from RecipeBook, e.g. "cat" or "lemon+cat"
 	Mutation: string,
 	SlotIndex: number,
 	Model: Model?,
@@ -67,7 +68,7 @@ local function placeModel(player: Player, record: BlobRecord): Model?
 		return nil
 	end
 
-	local model = BlobModelGenerator.Build(record.Level, record.Mutation)
+	local model = BlobModelGenerator.Build(record.Species, record.Mutation)
 	model.Name = "Blob_" .. record.SlotIndex
 	model:SetAttribute("BlobId", record.Id)
 	model:SetAttribute("SlotIndex", record.SlotIndex)
@@ -75,7 +76,7 @@ local function placeModel(player: Player, record: BlobRecord): Model?
 
 	-- Sit on top of the slot, facing the same way as the plot (towards the map centre)
 	local rotation = plot:GetPivot().Rotation
-	local height = BlobModelGenerator.GetHalfHeight(record.Level)
+	local height = BlobModelGenerator.GetHalfHeight(record.Species)
 	local base = CFrame.new(slot.Position + Vector3.new(0, slot.Size.X / 2 + height, 0)) * rotation
 	model:PivotTo(base)
 	model:SetAttribute("BaseCFrame", base) -- the client bounces the blob around this point
@@ -86,11 +87,15 @@ local function placeModel(player: Player, record: BlobRecord): Model?
 	return model
 end
 
+-- Called with (player, record) every time a player gets a blob, so the
+-- Blob Index can record discoveries. Set by DiscoveryService.
+BlobService.OnBlobAdded = nil :: ((Player, BlobRecord) -> ())?
+
 -- Creates a blob for a player. If slotIndex is nil the first free slot is used.
 -- Returns the new record, or nil and a reason.
-function BlobService.SpawnBlob(player: Player, level: number, mutation: string?, slotIndex: number?): (BlobRecord?, string?)
-	if not BlobConfig.IsValidLevel(level) then
-		return nil, "Invalid level"
+function BlobService.SpawnBlob(player: Player, speciesId: string, mutation: string?, slotIndex: number?): (BlobRecord?, string?)
+	if not RecipeBook.IsValid(speciesId) then
+		return nil, "Unknown species"
 	end
 	if not PlotService.GetPlot(player) then
 		return nil, "No plot"
@@ -105,13 +110,16 @@ function BlobService.SpawnBlob(player: Player, level: number, mutation: string?,
 
 	local record: BlobRecord = {
 		Id = HttpService:GenerateGUID(false),
-		Level = level,
+		Species = speciesId,
 		Mutation = if MutationConfig.IsValid(mutation) then mutation :: string else MutationConfig.Default,
 		SlotIndex = index,
 		Model = nil,
 	}
 	getList(player)[index] = record -- claim the slot before building, so two calls cannot share it
 	record.Model = placeModel(player, record)
+	if BlobService.OnBlobAdded then
+		BlobService.OnBlobAdded(player, record)
+	end
 	return record, nil
 end
 
@@ -153,11 +161,11 @@ function BlobService.CountBlobs(player: Player): number
 	return count
 end
 
--- Plain data for saving (Phase 5): { {Level=, Mutation=, SlotIndex=}, ... }
-function BlobService.Serialize(player: Player): { { Level: number, Mutation: string, SlotIndex: number } }
+-- Plain data for saving (Phase 5): { {Species=, Mutation=, SlotIndex=}, ... }
+function BlobService.Serialize(player: Player): { { Species: string, Mutation: string, SlotIndex: number } }
 	local out = {}
 	for _, record in getList(player) do
-		table.insert(out, { Level = record.Level, Mutation = record.Mutation, SlotIndex = record.SlotIndex })
+		table.insert(out, { Species = record.Species, Mutation = record.Mutation, SlotIndex = record.SlotIndex })
 	end
 	return out
 end

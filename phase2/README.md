@@ -1,25 +1,28 @@
-# Merge a Blob: Phase 2 (plots, blob models and spawning)
+# Merge a Blob: Phase 2 (plots, species, wild blobs, discovery and fusion core)
 
-Phase 2 gives every player their own plot, puts their name on the sign and sends them to their plot when they spawn. It also adds the blob model generator, which builds all 15 blob designs from simple parts, and a client script that makes blobs bounce.
+Phase 2 gives every player their own plot, puts their name on the sign and sends them to their plot when they spawn. It also adds the species system: 64 foundation species, 2,016 fusion recipes, 10 mutations, discovery titles, placeholder blob models and wild blobs.
 
-**Wild blobs:** players start with **no blobs**. Wild blobs keep appearing on the open grass around the island. Walk up to one and press **E** (or tap **Collect** on mobile) to send it to the first free slot on your plot. Rarer levels spawn far less often: the chances are in `SpawnConfig`. When a Level 5 or rarer blob appears, the whole server gets a message.
+**Wild blobs:** players start with **no blobs**. Wild blobs keep appearing on the open grass around the island. Walk up to one and press **E** (or tap **Collect** on mobile) to send it to the first free slot on your plot. Rarer species spawn far less often. Rare or rarer spawns are announced to the whole server. For now only the 16 prototype species spawn.
 
-Buying, merging and cash arrive in Phase 3.
+**Discovery:** the first time you own a species you get a "NEW DISCOVERY!" message and your count goes up (out of 2,077). Titles go from Blob Beginner to Blob God.
+
+**Fusion:** the server code is in (`FusionService`), but there is no button yet. Phase 3 adds the Fusion Lab, cash and buying.
 
 ## Files
 
 | File | Roblox location | Type |
 |---|---|---|
 | `Phase2_Install_CommandBar.lua` | **Paste this into the Command Bar.** It creates or updates everything below. | – |
+| `RecipeBook.lua` | ReplicatedStorage > Shared > Modules > RecipeBook | ModuleScript |
 | `BlobModelGenerator.lua` | ReplicatedStorage > Shared > Modules > BlobModelGenerator | ModuleScript |
-| `PlotService.lua` | ServerScriptService > Server > Services > PlotService | ModuleScript |
-| `BlobService.lua` | ServerScriptService > Server > Services > BlobService | ModuleScript |
-| `SpawnConfig.lua` | ReplicatedStorage > Shared > SpawnConfig (created if missing, never overwritten) | ModuleScript |
-| `WildBlobService.lua` | ServerScriptService > Server > Services > WildBlobService | ModuleScript |
-| `NotificationController.lua` | StarterPlayer > StarterPlayerScripts > Client > Controllers > NotificationController | ModuleScript |
+| `SpawnConfig.lua`, `RecipeConfig.lua`, `DiscoveryConfig.lua` | ReplicatedStorage > Shared (created if missing) | ModuleScript |
+| `PlotService.lua`, `BlobService.lua`, `WildBlobService.lua`, `DiscoveryService.lua`, `FusionService.lua` | ServerScriptService > Server > Services | ModuleScript |
+| `RecipeTests.lua` | ServerScriptService > Server > Tests > RecipeTests | ModuleScript |
 | `GameServer.server.lua` | ServerScriptService > Server > GameServer (replaces Phase 1's) | Script |
-| `BlobAnimator.lua` | StarterPlayer > StarterPlayerScripts > Client > Controllers > BlobAnimator | ModuleScript |
+| `BlobAnimator.lua`, `NotificationController.lua` | StarterPlayer > StarterPlayerScripts > Client > Controllers | ModuleScript |
 | `ClientMain.client.lua` | StarterPlayer > StarterPlayerScripts > Client > ClientMain (replaces Phase 1's) | LocalScript |
+
+`BlobConfig.lua` and `MutationConfig.lua` (the 64 species and 10 mutations) are in `phase1/`.
 
 ## Install
 
@@ -29,31 +32,21 @@ Buying, merging and cash arrive in Phase 3.
 4. In Output you should see `Created` / `Updated` lines and `Done! Press Play to test.` The installer also adds the `Remotes > Notify` RemoteEvent and changes `EconomyConfig.StartingBlobs` to `{}` (no starting blobs).
 5. Save (Ctrl+S).
 
-The installer **replaces** the six scripts above every time it runs, so keep your own changes in the config scripts (BlobConfig, EconomyConfig, MutationConfig), which it never touches.
+The installer **replaces** the non-config scripts every time it runs. Config scripts (BlobConfig, MutationConfig, SpawnConfig, RecipeConfig, DiscoveryConfig, EconomyConfig) are only replaced if they are still the old 15-level version, so your own changes there are kept.
 
 ## Testing checklist
 
 **Press Play:**
 
-- [ ] Output shows `Phase 2 server ready: 8 plots, 10 wild blobs.`, then `<you> owns Plot1 with 0 blob(s).`, then `Client ready (Phase 2).`
-- [ ] You appear at the front of your plot, facing your slots (not at the centre spawn).
-- [ ] Your plot's sign says `<your name>'s Sanctuary`. The other seven say "Unclaimed Plot".
-- [ ] Your plot starts empty.
-- [ ] Blobs are bouncing on the grass between and behind the plots (never on plots, paths or the plaza). Most are green Basic Blobs, some are blue Aqua or yellow Lemon.
-- [ ] Walk up to one: a **Collect [E]** prompt appears. Press E. A message at the top says "You caught a Basic Blob! 🟢" and the blob appears on your plot's first slot.
-- [ ] New wild blobs keep appearing (one every few seconds, up to 20). Uncollected ones vanish after 90 seconds.
-- [ ] Blobs on your plot bounce and sway gently, facing the map centre.
-- [ ] Reset your character (Esc > Reset). You respawn at your plot again.
-- [ ] Stop.
+- [ ] Output shows `[RecipeTests] PASSED: 64 foundation species, 2016 recipes, 2013 hybrids, 2077 species in total.`
+- [ ] Then `Server ready: 8 plots, 64 foundation species, 2016 fusion recipes, 10 wild blobs.`, `<you> owns Plot1 with 0 blob(s).` and `Client ready (Phase 2).`
+- [ ] You appear at the front of your plot. Your sign says `<your name>'s Sanctuary`, and your plot starts empty.
+- [ ] Wild blobs bounce on the grass between and behind the plots, each with a name tag (Cat Blob, Banana Blob...). Most are Common species.
+- [ ] Walk up to one and press E. You see "You caught a Cat Blob! 🐱" and "NEW DISCOVERY! Cat Blob 🐱 (1/2077)", and the blob appears on your plot.
+- [ ] Catch the same species again: no new discovery message.
+- [ ] Reset your character (Esc > Reset). You respawn at your plot.
 
-**See every blob design:**
-
-1. Open `ServerScriptService > Server > GameServer`.
-2. Change `local DEBUG_SHOW_ALL_BLOBS = false` to `true`.
-3. Press Play. Your plot shows all 15 blobs (this test also overrides "start with no blobs"): crowns, halos, flames, ice spikes, a rainbow blob that changes colour, glowing rings on the rare ones, and so on.
-4. Stop, then set it back to `false`.
-
-**Two players:** Test > Clients and Servers > 2 players > Start. Each player gets a different plot with their own name and blobs. Close one player's window: their sign goes back to "Unclaimed Plot" and their blobs disappear.
+**Try fusion before Phase 3 (optional):** in `GameServer`, set `DEBUG_GIVE_PROTOTYPE_SPECIES = true` and press Play: you get one of each of the 16 prototype species. Set it back to `false` afterwards.
 
 ## If something goes wrong
 
@@ -66,14 +59,17 @@ The installer **replaces** the six scripts above every time it runs, so keep you
 | Blobs appear but don't bounce | `ClientMain` must be a **LocalScript** inside `StarterPlayerScripts > Client`. Run the installer again. |
 | `Sorry, this server is full` | More than 8 players joined. Each server has 8 plots. |
 | No wild blobs appear | Check `SpawnConfig.Enabled = true`, and that `ReplicatedStorage > Remotes > Notify` exists (run the installer again). |
-| "Your plot is full!" | All 16 unlocked slots are taken. Merging (Phase 3) and plot expansion (Phase 6) make room. |
-| Rare blobs are too rare or too common | Change the numbers in `SpawnConfig.Weights`. A bigger number means more common. |
+| "Your plot is full!" | All 16 unlocked slots are taken. Fusing (Phase 3) and plot expansion (Phase 6) make room. |
+| `[RecipeTests] FAIL: ...` | A recipe in `RecipeConfig` names a species that doesn't exist, or two species share a name. The message says which. |
+| Rare blobs are too rare or too common | Change `SpawnWeight` in `BlobConfig.Rarities`, or one species in `SpawnConfig.WeightOverrides`. A bigger number means more common. |
 
 ## How it fits together (for later phases)
 
-- `PlotService` assigns plots (`AssignPlot`, `ReleasePlot`, `GetPlot`, `GetSlot`, `TeleportToPlot`). It sets the plot attribute `OwnerUserId` and the player attribute `PlotId`.
-- `BlobService` keeps the server's list of blobs per player: `{ Id, Level, Mutation, SlotIndex, Model }`. Use `SpawnBlob(player, level, mutation?, slot?)`, `RemoveBlob(player, slot)`, `GetBlobs`, `GetFreeSlotIndex` and `Serialize` (for saving in Phase 5). Slots get `Occupied` and `BlobId` attributes.
-- Blob models carry the attributes `BlobId`, `Level`, `Mutation`, `SlotIndex`, `OwnerUserId` and `BaseCFrame`. Only the `Body` part is anchored, and everything else is welded to it.
-- `WildBlobService` spawns blobs on open grass (it avoids plots, paths, the plaza, trees and decorations), handles the Collect prompt on the server, checks distance and free slots, and announces rare spawns. Its `SpawnOne(level?)` function is handy for testing.
-- `Remotes > Notify` (RemoteEvent): the server sends `(text, color)` and `NotificationController` shows it at the top of the screen.
-- `BlobModelGenerator.Build(level, mutation)` already shows mutation effects (Shiny, Golden, Glitched, Corrupted), ready for Phase 6.
+- `RecipeBook` builds every species from `BlobConfig` and `RecipeConfig`: `GetSpecies(id)`, `IsValid`, `IsFoundation`, `GetResult(a, b)` (nil if they can't fuse), `CountRecipes`, `CountSpecies`. Hybrid ids are the two parent ids joined by `+`, in `BlobConfig` order (`lemon+cat`).
+- `PlotService` assigns plots (`AssignPlot`, `ReleasePlot`, `GetPlot`, `GetSlot`, `TeleportToPlot`).
+- `BlobService` keeps each player's blobs: `{ Id, Species, Mutation, SlotIndex, Model }`. `SpawnBlob(player, speciesId, mutation?, slot?)`, `RemoveBlob`, `GetBlob`, `GetBlobs`, `GetFreeSlotIndex`, `Serialize`. It calls `OnBlobAdded(player, record)` for every new blob.
+- `DiscoveryService` records discoveries (`Record`, `HasDiscovered`, `GetCount`, `Serialize`) and sets player attributes `Discoveries`, `DiscoveryTitle` and `DiscoveryLevel`.
+- `FusionService.Preview(player, slotA, slotB)` and `Fuse(...)` check the rules on the server, roll the mutation and put the result on slot A.
+- `WildBlobService.SpawnOne(speciesId?)` is handy for testing.
+- `Remotes > Notify` (RemoteEvent): the server sends `(text, color)` and `NotificationController` shows it.
+- Blob models carry `Species`, `Mutation`, `BlobId`, `SlotIndex`, `OwnerUserId` and `BaseCFrame`. Only `Body` is anchored.

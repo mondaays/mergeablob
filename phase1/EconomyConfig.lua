@@ -15,7 +15,7 @@ EconomyConfig.StartingBlobs = {} -- start with no blobs: catch wild ones (see Sp
 
 -- Buying blobs
 EconomyConfig.BlobPrice = 50
-EconomyConfig.BuyBlobLevel = 1
+EconomyConfig.BuyBlobGivesRandomSpecies = true -- Buy Blob gives a random wild-pool species (Phase 3)
 
 -- Plot slots
 EconomyConfig.StartingSlots = 16

@@ -22,10 +22,7 @@ local function check(ok: boolean, message: string)
 end
 
 -- Config checks
-check(#BlobConfig.Levels == BlobConfig.MaxLevel, "BlobConfig should have " .. BlobConfig.MaxLevel .. " levels")
-for i, data in BlobConfig.Levels do
-	check(data.Level == i, "Blob level " .. i .. " has the wrong Level number")
-end
+check(#BlobConfig.Foundations == 64, "BlobConfig should have 64 foundation species")
 
 local chanceTotal = 0
 for _, mutation in MutationConfig.List do
@@ -64,14 +61,12 @@ if problems == 0 then
 	print(
 		TAG,
 		string.format(
-			"Phase 1 OK: %d blob levels, %d mutations, %d plots with %d/%d slots. Top blob: %s ($%d/sec).",
-			#BlobConfig.Levels,
+			"Phase 1 OK: %d foundation species, %d mutations, %d plots with %d/%d slots.",
+			#BlobConfig.Foundations,
 			#MutationConfig.List,
 			plotCount,
 			EconomyConfig.StartingSlots,
-			EconomyConfig.MaxSlots,
-			BlobConfig.Levels[BlobConfig.MaxLevel].Name,
-			BlobConfig.Levels[BlobConfig.MaxLevel].Income
+			EconomyConfig.MaxSlots
 		)
 	)
 else

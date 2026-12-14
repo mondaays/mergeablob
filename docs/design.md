@@ -3,43 +3,37 @@
 - **Genre:** merge simulator, collection, incremental tycoon
 - **Audience:** casual Roblox simulator players
 - **Difficulty:** 3/10 for a basic prototype
-- **Core concept:** collect cute blobs, merge identical blobs into increasingly rare creatures, earn passive income and expand your own blob sanctuary.
+- **Core concept:** collect cute blobs, fuse different species into thousands of new hybrid creatures, earn passive income and expand your own blob sanctuary.
 
 ## 1. Core gameplay loop
 
 1. Catch wild blobs around the island, or buy one
-2. Merge two identical blobs
-3. Discover a higher-level blob
+2. Fuse two different species in the Fusion Lab
+3. Discover a new hybrid species (and maybe a rare mutation)
 4. Generate more cash per second
 5. Buy more blobs and upgrades
 6. Expand your sanctuary and rebirth
-7. Repeat and discover rarer blobs
+7. Repeat and fill the Blob Index
 
-Every player starts with $100, **no blobs** and their own small plot. Wild blobs keep spawning around the island; players walk up and collect them, and each collected blob goes onto their plot. Rarer levels spawn far less often (see Wild blob spawns below). Blobs generate cash automatically while placed on the plot. The goal is to discover every blob and become the richest blob collector.
+Every player starts with $100, **no blobs** and their own small plot. Wild blobs keep spawning around the island; players walk up and collect them, and each collected blob goes onto their plot. Rarer species spawn far less often. Blobs generate cash automatically while placed on the plot. The goal is to discover every species and earn the top discovery title.
 
-## 2. Blob evolution
+## 2. Species and fusion (redesign, 2026-12-14)
 
-Two blobs of the same level combine into one blob of the next level.
+The original 15-level "merge two of the same" chain was replaced by **cross-species fusion and discovery**.
 
-| Level | Blob | Colour | Income/sec | Rarity |
-|---|---|---|---|---|
-| 1 | 🟢 Basic Blob | green | $1 | Common |
-| 2 | 🔵 Aqua Blob | blue | $3 | Common |
-| 3 | 🟡 Lemon Blob | yellow | $9 | Uncommon |
-| 4 | 🟠 Flame Blob | orange | $27 | Uncommon |
-| 5 | 🟣 Toxic Blob | purple | $81 | Rare |
-| 6 | 🧊 Frost Blob | icy blue | $243 | Rare |
-| 7 | 🍫 Chocolate Blob | brown | $729 | Epic |
-| 8 | 🌈 Rainbow Blob | rainbow | $2,187 | Epic |
-| 9 | 👑 Royal Blob | gold and purple | $6,561 | Legendary |
-| 10 | 💎 Diamond Blob | cyan | $19,683 | Legendary |
-| 11 | 🌌 Galaxy Blob | dark purple | $59,049 | Mythical |
-| 12 | ☀️ Celestial Blob | white and gold | $177,147 | Divine |
-| 13 | 🕳️ Void Blob | black and purple | $531,441 | Secret |
-| 14 | 🪐 Cosmic Blob | space themed | $1,594,323 | Secret |
-| 15 | ⚡ God Blob | glowing gold | $4,782,969 | Ultimate |
+- **64 foundation species** in 8 categories of 8: Elemental, Fruit, Animal, Aquatic, Food, Nature, Fantasy, Cosmic. Defined in `BlobConfig.Foundations`.
+- **2,016 recipes**: every pair of two *different* foundation species fuses into a result, and A + B always equals B + A.
+  - 19 are **handcrafted** in `RecipeConfig` (for example Aqua + Flame = Steam Blob, Lemon + Aqua = Lemonade Blob, Dragon + Galaxy = Cosmic Dragon Blob). Three of them make a foundation species instead of a new hybrid: Basic + Aqua = Frost, Basic + Flame = Lava, Void + Sun = Eclipse.
+  - The rest are **procedural** (`RecipeBook`): the name is an adjective from one parent plus the noun of the other ("Lemon Cat Blob"), the rarity is one tier above the rarer parent, income is (parent A + parent B) x 2.5, and the colours come from both parents.
+- **2,077 species in total** (64 foundations + 2,013 hybrids) for the Blob Index.
+- Rules: a species can't fuse with itself, and hybrids are final (they can't be fused again).
+- Rarities and base income per second: Common $1, Uncommon $3, Rare $10, Epic $30, Legendary $100, Mythical $300, Divine $1,000.
+- **Prototype:** wild blobs only spawn from 16 species for now (Basic, Aqua, Flame, Frost, Lemon, Strawberry, Banana, Cat, Bunny, Monkey, Shark, Chocolate, Honey, Flower, Dragon, Galaxy). Set `SpawnConfig.UsePrototypeSpecies = false` to use all 64.
+- **Models are placeholders**: a rounded body in the species colour, a cap in its second colour, a face, a name tag, a small gem on hybrids, a glow ring on Legendary and rarer, and an effect per mutation. Proper per-species designs come later.
 
-Higher-level blobs can have glow, particles, accessories and unique faces without complex models. Blobs are procedural: rounded bodies, cute eyes, smiling faces, gentle idle bounce, built from Roblox primitives (no external meshes or paid assets).
+### Discovery titles
+
+A discovery is the first time a player owns a species. Titles: Blob Beginner (0), Collector (10), Explorer (25), Breeder (50), Scientist (100), Alchemist (200), Expert (350), Master (500), Wizard (750), Legend (1,000), Overlord (1,500), Blob God (2,000).
 
 ## 3. Map
 
@@ -51,7 +45,7 @@ Built from simple parts. Eight players per server, eight plots (changed from six
 |---|---|
 | Blob Index | Discover and collect every blob |
 | Mutations | Shiny, golden and other special variants |
-| Auto Merge | Combine matching blobs automatically |
+| Auto Fuse | Fuse chosen pairs automatically |
 | Offline Earnings | Limited cash while away (capped at 4 hours) |
 | Rebirths | Reset progress for permanent multipliers |
 | Daily Rewards | Bring players back |
@@ -62,36 +56,28 @@ Built from simple parts. Eight players per server, eight plots (changed from six
 
 ### Wild blob spawns (added 2026-12-14)
 
-Up to 20 wild blobs at a time appear on open grass (never on plots, paths or the plaza), one every 2.5 seconds, and vanish after 90 seconds if nobody collects them. The first player to press Collect gets the blob, and it goes to their first free slot. Spawn weights, configurable in `SpawnConfig`:
+Up to 20 wild blobs at a time appear on open grass (never on plots, paths or the plaza), one every 2.5 seconds, and vanish after 90 seconds if nobody collects them. The first player to press Collect gets the blob, and it goes to their first free slot. Each species' spawn weight comes from its rarity (Common 100, Uncommon 35, Rare 10, Epic 3, Legendary 0.8, Mythical 0.2, Divine 0.04) and can be overridden per species in `SpawnConfig.WeightOverrides`. With the 16-species prototype pool that gives about 9% for each Common species, 3% for each Uncommon, 0.9% for Shark and 0.07% each for Dragon and Galaxy. Rare or rarer spawns are announced to the whole server.
 
-| Level | Chance | Level | Chance |
-|---|---|---|---|
-| 1 Basic | 60% | 9 Royal | 0.15% |
-| 2 Aqua | 22% | 10 Diamond | 0.07% |
-| 3 Lemon | 9% | 11 Galaxy | 0.03% |
-| 4 Flame | 4.5% | 12 Celestial | 0.015% |
-| 5 Toxic | 2.2% | 13 Void | 0.007% |
-| 6 Frost | 1.1% | 14 Cosmic | 0.003% |
-| 7 Chocolate | 0.6% | 15 God | 0.001% |
-| 8 Rainbow | 0.3% | | |
-
-A Level 5 or rarer spawn is announced to the whole server.
-
-### Mutations (rolled on the server for every merge)
+### Mutations (rolled on the server for every fusion)
 
 | Mutation | Chance | Income multiplier |
 |---|---|---|
-| Normal | 90% | 1x |
-| Shiny | 6% | 2x |
-| Golden | 3% | 5x |
-| Glitched | 0.9% | 10x |
-| Corrupted | 0.1% | 25x |
+| Normal | 80% | 1x |
+| Shiny | 10% | 2x |
+| Golden | 5% | 3x |
+| Frozen | 2% | 5x |
+| Rainbow | 1.5% | 8x |
+| Glitched | 0.8% | 12x |
+| Radioactive | 0.4% | 20x |
+| Corrupted | 0.2% | 35x |
+| Celestial | 0.09% | 50x |
+| Divine | 0.01% | 100x |
 
-Starting values, to balance after playtesting. Warn before manually merging mutated blobs. Exclude mutated blobs from automatic merging by default.
+Starting values, to balance after playtesting. Wild blobs are always Normal.
 
 ## 5. User interface
 
-Cash counter, income per second, Index, Rewards and Rebirth buttons, the blob sanctuary grid with level labels, **BUY BLOB ($50)** and **MERGE ALL** buttons. Also: shop, rebirth, plot expansion, daily rewards and settings menus, notifications, purchase confirmations and a new-blob discovery animation. Built with ScreenGui, Frames, TextLabels, TextButtons, UIStroke, UICorner, UIGradient and UIScale. Responsive on desktop, tablet and mobile with large touch targets. Drag-and-drop merging where practical, tap-to-select on mobile.
+Cash counter, income per second, Index, Rewards and Rebirth buttons, the blob sanctuary grid with level labels, **BUY BLOB ($50)** button and a **Fusion Lab** where two blobs are picked and fused, with a preview of the result (a silhouette if it hasn't been discovered yet). Also: shop, rebirth, plot expansion, daily rewards and settings menus, notifications, purchase confirmations and a new-blob discovery animation. Built with ScreenGui, Frames, TextLabels, TextButtons, UIStroke, UICorner, UIGradient and UIScale. Responsive on desktop, tablet and mobile with large touch targets. Drag-and-drop merging where practical, tap-to-select on mobile.
 
 ## 6. Monetisation
 
@@ -108,15 +94,15 @@ Manual merging and all standard blob evolutions stay free. Purchases must never 
 
 ## 7. Technical requirements
 
-**Core rules:** start with $100 and no blobs; wild blobs spawn around the island by rarity weight; one plot per player; eight players per server; Level 1 blobs cost $50; block purchases when the plot is full or cash is short; Merge All combines eligible blobs safely; merge animations, particles, sounds and discovery notifications.
+**Core rules:** start with $100 and no blobs; wild blobs spawn around the island by rarity weight; one plot per player; eight players per server; a random wild-pool species costs $50; block purchases when the plot is full or cash is short; fusion is checked on the server; fusion animations, particles, sounds and discovery notifications.
 
 **Progression:** plot expansion 16 → 32 → 48 → 64. Rebirth resets cash and standard blobs for permanent income multipliers, explains what resets before confirming, and keeps permanent purchases, discoveries and rebirth count. Blob Index records discovered levels and mutations. Offline earnings capped at 4 hours from saved income and the last valid logout time. Economy values live in ModuleScripts.
 
 **Data saving (DataStoreService):** cash, blob levels, mutations, slot positions, plot capacity, rebirth count, permanent upgrades, Index discoveries, last logout time and daily reward progress. Use pcall, retries, UpdateAsync, session locking, periodic autosave and BindToClose. Never overwrite existing data with defaults when loading fails, and tell the player.
 
-**Security:** the server is authoritative for currency, purchases, merges, mutation rolls, income, rebirths and rewards. Validate every RemoteEvent: ownership, slot availability, matching levels, sufficient cash and valid arguments. Rate limit, and guard against duplicated blobs, simultaneous merges, invalid purchases and remote spam. Never trust client values.
+**Security:** the server is authoritative for currency, purchases, fusions, mutation rolls, income, rebirths and rewards. Validate every RemoteEvent: ownership, slot availability, valid fusion pairs, sufficient cash and valid arguments. Rate limit, and guard against duplicated blobs, simultaneous fusions, invalid purchases and remote spam. Never trust client values.
 
-**Code structure:** BlobConfig, EconomyConfig, MutationConfig, DataService, PlotService, BlobService, MergeService, IncomeService, RebirthService, ShopService, MonetisationService, RewardService, UIController, BlobModelGenerator, GameServer. Shared config, server logic and client controllers go in their proper Roblox services.
+**Code structure:** BlobConfig, EconomyConfig, MutationConfig, DataService, PlotService, BlobService, FusionService, DiscoveryService, RecipeBook, WildBlobService, IncomeService, RebirthService, ShopService, MonetisationService, RewardService, UIController, BlobModelGenerator, GameServer. Shared config, server logic and client controllers go in their proper Roblox services.
 
 ## 8. Development phases
 
@@ -131,7 +117,7 @@ Built one phase at a time; each is confirmed working in Studio before the next s
 7. Rebirths, offline earnings and daily rewards
 8. Monetisation, effects, optimisation and final testing
 
-First release focus: 15 blobs, purchasing, merging, passive income, plot ownership and data saving. Then mutations, rebirths and weekly content updates.
+First release focus: the 16-species prototype, purchasing, fusion, passive income, plot ownership and data saving. Then mutations, rebirths and weekly content updates.
 
 ## 9. Branding
 

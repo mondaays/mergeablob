@@ -8,7 +8,7 @@ You only need to paste **two scripts** into Studio. The other files are copies, 
 |---|---|
 | `1_SetupFolders_CommandBar.lua` | **Paste this first.** It creates all folders and scripts. |
 | `2_GenerateMap_CommandBar.lua` | **Paste this second.** It builds the map. |
-| `BlobConfig.lua` | Copy of the 15 blob levels (made by step 1) |
+| `BlobConfig.lua` | Copy of the 64 foundation species (made by step 1) |
 | `EconomyConfig.lua` | Copy of the money and progression numbers (made by step 1) |
 | `MutationConfig.lua` | Copy of the mutation chances (made by step 1) |
 | `GameServer.server.lua` | Copy of the Phase 1 server check script (made by step 1) |
@@ -40,7 +40,7 @@ The script creates this structure (check it in Explorer):
 ```
 ReplicatedStorage
 ├── Shared                (Folder)
-│   ├── BlobConfig        (ModuleScript)  15 blob levels
+│   ├── BlobConfig        (ModuleScript)  64 foundation species
 │   ├── EconomyConfig     (ModuleScript)  prices, slots, rebirth numbers
 │   ├── MutationConfig    (ModuleScript)  mutation chances
 │   └── Modules           (Folder)        BlobModelGenerator arrives in Phase 2
@@ -82,7 +82,7 @@ The script removes the template's grey Baseplate and its SpawnLocation, because 
 **In edit mode (after Step 2):**
 
 - [ ] Explorer shows the folders from the tree in Step 1.
-- [ ] Double-click `BlobConfig`. It lists 15 blobs, from Basic Blob ($1) to God Blob ($4,782,969).
+- [ ] Double-click `BlobConfig`. It lists 64 foundation species in 8 categories, from Basic to Void.
 - [ ] Workspace has a `Map` folder with `Ground`, `Plots`, `Center` and `Decorations` inside.
 - [ ] `Map > Plots` has `Plot1` to `Plot8`.
 - [ ] Open `Plot1 > Slots`. It has `Slot_01` to `Slot_64`.
@@ -96,8 +96,8 @@ The script removes the template's grey Baseplate and its SpawnLocation, because 
 
 - [ ] You spawn in the middle, near the giant blob.
 - [ ] Output shows (green or white text, no orange warnings):
-  - `[Merge a Blob] Phase 1 OK: 15 blob levels, 5 mutations, 8 plots with 16/64 slots. Top blob: God Blob ($4782969/sec).`
-  - `[Merge a Blob] Client ready. It can see 15 blob levels.`
+  - `[Merge a Blob] Phase 1 OK: 64 foundation species, 10 mutations, 8 plots with 16/64 slots.`
+  - `[Merge a Blob] Client ready. It can see 64 foundation species.`
   - `[Merge a Blob] <your name> joined. Plots and blobs arrive in Phase 2.`
 - [ ] You can walk along the paths into every plot through the gap in its front fence.
 - [ ] The text on signs, pads, the shop, the portal and the leaderboard faces you as you walk from the middle.

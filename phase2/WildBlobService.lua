@@ -11,7 +11,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
 local SpawnConfig = require(Shared:WaitForChild("SpawnConfig"))
-local BlobModelGenerator = require(Shared:WaitForChild("Modules"):WaitForChild("BlobModelGenerator"))
+local Modules = Shared:WaitForChild("Modules")
+local RecipeBook = require(Modules:WaitForChild("RecipeBook"))
+local BlobModelGenerator = require(Modules:WaitForChild("BlobModelGenerator"))
 local NotifyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Notify") :: RemoteEvent
 
 local BlobService = require(script.Parent:WaitForChild("BlobService"))
@@ -23,7 +25,7 @@ type Circle = { Position: Vector3, Radius: number }
 
 local rng = Random.new()
 local folder: Folder
-local wild: { [Model]: { Level: number } } = {}
+local wild: { [Model]: { Species: string } } = {}
 local blockedBoxes: { Box } = {}
 local blockedCircles: { Circle } = {}
 local groundTop = 0
@@ -145,25 +147,25 @@ local function collect(player: Player, model: Model)
 	end
 
 	removeWild(model) -- remove first so nobody else can collect it
-	local record, problem = BlobService.SpawnBlob(player, info.Level)
+	local record, problem = BlobService.SpawnBlob(player, info.Species)
 	if not record then
 		warn("[Merge a Blob] Collect failed for", player.Name, problem)
 		return
 	end
-	local data = BlobConfig.Get(info.Level)
-	if data then
-		notify(player, "You caught a " .. data.Name .. "! " .. data.Emoji, BlobConfig.RarityColors[data.Rarity])
+	local species = RecipeBook.GetSpecies(info.Species)
+	if species then
+		notify(player, "You caught a " .. species.Name .. "! " .. species.Emoji, BlobConfig.Rarities[species.Rarity].Color)
 	end
 end
 
 -- Spawns one wild blob. Returns the model, or nil if no open spot was found.
-function WildBlobService.SpawnOne(level: number?): Model?
-	local chosen = level or SpawnConfig.RollLevel(rng)
+function WildBlobService.SpawnOne(speciesId: string?): Model?
+	local chosen = speciesId or SpawnConfig.RollSpecies(rng)
 	local spot = findSpot()
 	if not spot then
 		return nil
 	end
-	local data = BlobConfig.Get(chosen)
+	local data = RecipeBook.GetSpecies(chosen)
 	if not data then
 		return nil
 	end
@@ -180,7 +182,7 @@ function WildBlobService.SpawnOne(level: number?): Model?
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "CollectPrompt"
 	prompt.ActionText = "Collect"
-	prompt.ObjectText = "Lv." .. chosen .. " " .. data.Name
+	prompt.ObjectText = data.Name
 	prompt.MaxActivationDistance = SpawnConfig.CollectDistance
 	prompt.RequiresLineOfSight = false
 	prompt.HoldDuration = 0
@@ -189,7 +191,7 @@ function WildBlobService.SpawnOne(level: number?): Model?
 		collect(player, model)
 	end)
 
-	wild[model] = { Level = chosen }
+	wild[model] = { Species = chosen }
 	model.Parent = folder
 
 	task.delay(SpawnConfig.Lifetime, function()
@@ -198,8 +200,8 @@ function WildBlobService.SpawnOne(level: number?): Model?
 		end
 	end)
 
-	if chosen >= SpawnConfig.AnnounceFromLevel then
-		notify(nil, "A wild " .. data.Name .. " " .. data.Emoji .. " appeared somewhere on the island!", BlobConfig.RarityColors[data.Rarity])
+	if BlobConfig.GetRarityIndex(data.Rarity) >= BlobConfig.GetRarityIndex(SpawnConfig.AnnounceFromRarity) then
+		notify(nil, "A wild " .. data.Rarity .. " " .. data.Name .. " " .. data.Emoji .. " appeared somewhere on the island!", BlobConfig.Rarities[data.Rarity].Color)
 	end
 	return model
 end
