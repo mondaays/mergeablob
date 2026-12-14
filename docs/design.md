@@ -194,7 +194,7 @@ Built one phase at a time and tested in Studio before the next starts. Each phas
 | 5 | Biomes, biome spawn tables, new spawn rarities and rare spawn announcements | Done |
 | 6 | Blob Nursery (plot species only) | Done |
 | 7 | Data saving and loading (everything above, with backward compatibility) | Done |
-| 8 | Advanced fusion: generations 3–5, curated recipes, fusion cost, favourites and locks, history | |
+| 8 | Advanced fusion: generations 3–5, curated recipes, fusion cost, favourites and locks, history | Done |
 | 9 | Blob Index UI, discovery milestone rewards, mutation luck progression | |
 | 10 | Weather events | Done |
 | 11 | Daily and weekly quests, achievements | |

@@ -27,7 +27,7 @@ Each phase is tested in Studio before the next one starts. The plan changed on 2
 | 5 | Biomes, biome spawn tables, new spawn rarities | Installed and Play-tested |
 | 6 | Blob Nursery (breeds species on your plot) | Installed and Play-tested |
 | 7 | Data saving and loading | Installed and Play-tested (save + rejoin) |
-| 8 | Advanced fusion (generations 3–5, curated recipes, locks, history) | Not started |
+| 8 | Advanced fusion (generations 3–5, curated recipes, locks, history) | Installed and Play-tested |
 | 9 | Blob Index UI, discovery rewards, mutation luck progression | Not started |
 | 10 | Weather events | Installed and Play-tested |
 | 11 | Quests and achievements | Not started |
