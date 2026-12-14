@@ -25,11 +25,11 @@ Each phase is tested in Studio before the next one starts. The plan changed on 2
 | 3 | Cash, Fusion Lab panel and passive income | Installed and Play-tested |
 | 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | Installed and Play-tested |
 | 5 | Biomes, biome spawn tables, new spawn rarities | Installed and Play-tested |
-| 6 | Blob Nursery | Not started |
-| 7 | Data saving and loading | Not started |
+| 6 | Blob Nursery (breeds species on your plot) | Installed and Play-tested |
+| 7 | Data saving and loading | Installed; full save test needs Studio API access on |
 | 8 | Advanced fusion (generations 3–5, curated recipes, locks, history) | Not started |
 | 9 | Blob Index UI, discovery rewards, mutation luck progression | Not started |
-| 10 | Weather events | Not started |
+| 10 | Weather events | Installed and Play-tested |
 | 11 | Quests and achievements | Not started |
 | 12 | UI polish, mobile, monetisation (convenience and cosmetics only), final testing | Not started |
 

@@ -86,7 +86,7 @@ Shows both ingredients with rarity, a mystery silhouette and "??? NEW SPECIES / 
 
 ### 4.6 Blob Nursery
 
-Reproduce a species you have already discovered, for cash and time. Breeding times: Common 15 s, Uncommon 30 s, Rare 1 min, Epic 3 min, Legendary 5 min, Mythical 15 min, Divine 30 min, Secret 1 hour. Costs and times are configurable. Active timers are saved. This gives cash a purpose and means players aren't afraid to fuse their only copy of a rare blob.
+Reproduce a species you currently have on your plot, for cash and time. Breeding times: Common 15 s, Uncommon 30 s, Rare 1 min, Epic 3 min, Legendary 5 min, Mythical 15 min, Divine 30 min, Secret 1 hour. Costs and times are configurable. Active timers are saved. This gives cash a purpose and means players aren't afraid to fuse their only copy of a rare blob.
 
 ### 4.7 Mutations and luck
 
@@ -192,11 +192,11 @@ Built one phase at a time and tested in Studio before the next starts. Each phas
 | 3 | Cash, Fusion Lab panel and passive income | Done |
 | 4 | Cash upgrades and backpack (removes the $50 Buy Blob) | Done |
 | 5 | Biomes, biome spawn tables, new spawn rarities and rare spawn announcements | Done |
-| 6 | Blob Nursery | |
-| 7 | Data saving and loading (everything above, with backward compatibility) | |
+| 6 | Blob Nursery (plot species only) | Done |
+| 7 | Data saving and loading (everything above, with backward compatibility) | Installed, needs API-access test |
 | 8 | Advanced fusion: generations 3–5, curated recipes, fusion cost, favourites and locks, history | |
 | 9 | Blob Index UI, discovery milestone rewards, mutation luck progression | |
-| 10 | Weather events | |
+| 10 | Weather events | Done |
 | 11 | Daily and weekly quests, achievements | |
 | 12 | Main UI polish and mobile, effects, monetisation, optimisation and final testing | |
 
