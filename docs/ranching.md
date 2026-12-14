@@ -78,7 +78,7 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 | # | Phase | Main new pieces | Status |
 |---|---|---|---|
 | 1 | Inspect and preserve existing systems | This audit and the migration plan | Done |
-| 2 | Living blobs and ranch habitats | SpeciesConfig (diet, habitat, behaviour, gem, ability for all 64), HabitatConfig, RanchService, HabitatService, BlobBehaviourService (wander, bounce, blink, sleep, react; server-light, client-animated), care stats, Standard/Aquatic/Volcanic/Frozen/Shadow habitats, slots → habitat capacity, DataService v2 | Next |
+| 2 | Living blobs and ranch habitats | SpeciesConfig (diet, habitat, behaviour, gem, ability for all 64; hybrids inherit), HabitatConfig, RanchService (4 pens of 16, habitat change, auto-sort, RanchAction remote), BlobBehaviourService (energy, sleep, happiness from comfort), client BlobAnimator (wander, hop/glide/float, blink, sleep), RanchController panel, DataService v2. Installed and tested, place v33 | Done |
 | 3 | Blob Blaster and inventory tanks | CaptureService, InventoryService, Blob Blaster tool (suction and fire, desktop and mobile buttons), tank capacity and range upgrades, prompt fallback | |
 | 4 | Food, feeding, Blob Gems and the economy | FoodConfig, food gardens, FeedingService (cooldowns, favourite food gives double gems), GemService, gem sell point, EconomyService (70/15/15 targets) | |
 | 5 | Fusion methods | Traditional (existing), Gem Fusion (research unlock), Advanced and Gen 6, mystery silhouettes, recipe hints, discovery animation | |
@@ -87,3 +87,11 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 | 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | |
 | 9 | Automation and crafting | Auto feeders, gem collectors, silos, auto-sell, equipment upgrades, crafting | |
 | 10 | Migration, multiplayer, balance and mobile | Full v1 → v2 save tests, 8-player test, economy tuning, mobile performance | |
+
+## Phase 2 notes (done 14 Dec, place v33)
+- Code: `ranch/phase2/`. Screens: `ranch/screens/phase2-*.jpg`.
+- Pens: plot slots 1-64 = 4 pens of 16 (two grid rows each). Capacity 16/32/48/64 unlocks pens 1-4. Slot discs hidden (`RanchMode`). Pen floors sit at plot-local y 2.0 because the island terrain covers the plot base; terrain under plots is LeafyGrass (no blades), set in RanchService.Init.
+- Habitats: Standard free, Aquatic $5K, Volcanic $25K, Frozen $100K, Shadow $500K. Comfort 1.0 home, 0.85 Standard blob anywhere, 0.7 special blob in Standard, 0.4 wrong special.
+- Behaviour: server sets State/Happiness/Energy/Fullness/Comfort attributes every 5 s (only on change); each client animates wandering in the pen. Fullness decay and care-to-income are off until Phase 4 (HabitatConfig.Care flags).
+- Save v2: blobs carry `Care {Fullness, Happiness, Energy, XP, Level}`; player has `Ranch {Pens}`. v1 saves migrate to one Standard pen. Tested save, rejoin and restore.
+- New hooks: `BlobService.PickSlot`, `BlobService.SetCare`, `BlobService.Relocate(player, {from=to})`.
