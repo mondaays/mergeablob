@@ -4,7 +4,7 @@ The person's open-world island brief, built in sub-steps. Phase 9 (Index UI) is 
 
 | Step | What | Status |
 |---|---|---|
-| 1 | Island terrain, coastline, elevation and biome layout | Installed and Play-tested (place v19) |
+| 1 | Island terrain, coastline, elevation and biome layout | Installed and Play-tested (place v20) |
 | 2 | Blob Meadows and the player sanctuaries | Next |
 | 3 | Natural pathways and remaining biome terrain | Paths and base terrain done in step 1; landmarks next |
 | 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Not started (temporary seal gates in place) |
