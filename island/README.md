@@ -7,7 +7,7 @@ The person's open-world island brief, built in sub-steps. Phase 9 (Index UI) is 
 | 1 | Island terrain, coastline, elevation and biome layout | Installed and Play-tested (place v20) |
 | 2 | Blob Meadows and the player sanctuaries | Installed and Play-tested (place v22) |
 | 3 | Natural pathways and remaining biome terrain | Installed (place v24): landmarks + scenery in all 7 biomes |
-| 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Not started (temporary seal gates in place) |
+| 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Installed and Play-tested (place v26) |
 | 5 | Biome-specific wild blob spawning | Spawning already uses the new terrain; spawn points/nests next |
 | 6 | Decoration, lighting and sound | Not started |
 | 7 | World map, secrets and fast travel | Not started |
@@ -67,3 +67,8 @@ BiomeBuilder (ServerStorage.WorldTools) dresses each outer biome with a landmark
 | Cosmic Peaks | Star Observatory | crystal clusters, floating rocks, star orbs |
 
 WildBlobService now treats scenery as a blocker, so wild blobs never spawn inside trees or landmarks.
+
+## Step 4: secure unlocking (place v26)
+- BarrierBuilder (WorldTools) puts a natural barrier in every entrance: bramble hedge (Fruit), vine curtain (Jungle), coral reef wall (Coral), lava-rock wall (Ember Valley), ice wall (Frozen), gumdrop wall (Candy), star veil (Cosmic).
+- BiomeController (client): press E at a gate to open the unlock screen (picture card, description, blob families, landmark, cost, live cash, Unlock button). When a biome unlocks, its barrier sinks away with a chime and sparkles, on that player's screen only.
+- Server: BiomeService.Unlock still checks everything and takes the cash (UnlockBiome remote, rate limited); unlocks are saved by DataService; anyone inside a locked biome is sent home.

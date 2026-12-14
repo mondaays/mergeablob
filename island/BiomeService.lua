@@ -122,16 +122,12 @@ local function setUpGate(biome: BiomeConfig.Biome, gate: BasePart)
 	prompt.Name = "UnlockPrompt"
 	prompt.ActionText = "Unlock " .. NumberFormat.Money(biome.Cost)
 	prompt.ObjectText = biome.Icon .. " " .. biome.Name
-	prompt.MaxActivationDistance = 14
+	prompt.MaxActivationDistance = 20 -- the gate is tall; reach the path below it
 	prompt.RequiresLineOfSight = false
-	prompt.HoldDuration = 0.6
+	prompt.HoldDuration = 0
 	prompt.Parent = gate
-	prompt.Triggered:Connect(function(player)
-		local ok, problem = BiomeService.Unlock(player, biome.Id)
-		if not ok and problem then
-			notify(player, problem, RED)
-		end
-	end)
+	-- The client opens the unlock screen (BiomeController); buying goes
+	-- through the UnlockBiome remote, which BiomeService.Unlock checks.
 end
 
 function BiomeService.Init()
