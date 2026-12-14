@@ -42,3 +42,8 @@
 37. Each biome has a shrine: pray for a 10-minute x1.5 gem blessing, once an hour, stacking up to 30 minutes.
 38. During weather events a glowing Weather Crystal appears at a random nest; grabbing it gives 3 resources and a free recipe hint.
 39. Caves and puzzles weren't built as new terrain yet; hidden chests stand in for them. Titan models are placeholder balls like the other blobs.
+40. Automation and crafting live in a 🔨 Workshop panel (button next to the 📖 Index) rather than a building, so it works anywhere and on mobile.
+41. Four machines with 3 levels each: Auto Feeder, Gem Collector, Gem Silo (bigger baskets) and Auto Seller. The Auto Seller pays 80%/90%/100% of gem value by level and has an ON/OFF switch so you can keep gems for Gem Fusion.
+42. Six pieces of gear, crafted once and always on: Forager Gloves, Jet Boots, Vac Nozzle, Big Tank, Lucky Charm, Gem Polisher. Gear stacks on top of cash upgrades.
+43. Everything costs cash plus biome resources; higher levels need resources from later biomes, so exploring unlocks better automation.
+44. Machines only run while you're in the game (offline progress stays frozen, like blob care).

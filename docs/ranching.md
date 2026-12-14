@@ -85,7 +85,7 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 | 6 | Mutations, mastery and Nursery | MasteryService (levels 1-50, production bonus, cosmetics), mutation overlays, Nursery food costs and duplication limits | Done (place v40) |
 | 7 | Island ecosystems | Biome food sources and resources, encyclopaedia Index, milestone rewards | Done (place v42) |
 | 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | Done |
-| 9 | Automation and crafting | Auto feeders, gem collectors, silos, auto-sell, equipment upgrades, crafting | |
+| 9 | Automation and crafting | Auto feeders, gem collectors, silos, auto-sell, equipment upgrades, crafting | Done |
 | 10 | Migration, multiplayer, balance and mobile | Full v1 → v2 save tests, 8-player test, economy tuning, mobile performance | |
 
 ## Phase 2 notes (done 14 Dec, place v33)
@@ -143,3 +143,12 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 - Weather crystals: 3 resources + 1 free recipe hint. Locked biomes refuse everything except Meadows.
 - Saved as Exploration {Titans, Chests, Shrines, BlessingUntil}. FeedingService.TakeFood added; gem output x ExplorationConfig.GemMultiplier(player).
 - Caves and puzzles are not separate geometry yet: chests in hidden spots stand in. Titan models are placeholders.
+
+## Phase 9 notes (place v45)
+
+- WorkshopConfig (Shared), WorkshopService, WorkshopController (🔨 button next to 📖). Remote WorkshopAction (GetState / Craft / ToggleSeller). Saved as Workshop {Machines, Gear, AutoSell}.
+- Machines, 3 levels each, run every second-tick while you play: Auto Feeder (45/20/8 s, FeedingService.FeedPen on every pen), Gem Collector (60/30/10 s, quiet CollectAll), Gem Silo (basket cap 1,000/2,500/6,000), Auto Seller (120/60/30 s at 80/90/100% value, switchable so gems can be kept for Gem Fusion).
+- Gear (one-time): Forager Gloves (+2 forage food), Jet Boots (+4 speed), Vac Nozzle (+5 Blaster range), Big Tank (+4 tank), Lucky Charm (+0.5 luck), Gem Polisher (+15% gem sale value).
+- Costs = cash + biome resources; later levels need later-biome resources.
+- Patches: UpgradeService.Bonus hook + Refresh (values include gear); GemService.PileCap / SellMultiplier hooks, Collect/CollectAll quiet flag, SellAll(rate). UpgradeService live source is the Phase 4 file plus Phase9_Patches_CommandBar.lua.
+- Machines do not run while offline (same as care being frozen offline).
