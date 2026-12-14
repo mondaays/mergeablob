@@ -25,4 +25,12 @@ World content (place v57):
 - WorldBuilder.BuildEntrances, BarrierBuilder rebuilt. FastTravelService / WorldMapController WORLD_HALF 3152.
 - WildBlobService: insideRanch() check, wild blobs never spawn in a ranch footprint.
 
-Next: Phase 2 roads.
+## Phase 2: roads (place v59)
+- RoadBuilder (new, ServerStorage.WorldTools): `require(RoadBuilder).Build()` paints roads into terrain (Asphalt main roads 32 wide, Ground trails 14 wide, ranch spokes 28). Builds the hub ring (r 608), 7 biome main roads (ring -> GetPath -> biome centre), a meadow loop (r 1290, split so it never leaves Meadows), a loop in each biome and trails to the caves. Bridges over water (deck +2.7), tunnels where the grade is 16+ below the hill (portals + lights), guard rails on passes, ring lamps, biome signposts. Props within 5 studs of a road are removed. Road polylines saved as JSON in Map.Roads.RoadData (for vehicles/map later).
+- Grading uses WorldGenerator.HeightAt (natural height), so re-running gives the same result. The road surface is 2.5 studs above the graded line so it always wins over the old ground material.
+- Trails never cut the ridge between two biomes (locked biomes can't be bypassed).
+- WorldGenerator.Generate(bounds?) regenerates only a box of terrain (used to repair).
+- WorldConfig: Asphalt colour (cream).
+- Result: 28 roads, 9 bridges, 22 tunnels. Play test: walking on the ring and Fruit road reports FloorMaterial Asphalt; no errors.
+
+Next: Phase 3 Blob Exchange.

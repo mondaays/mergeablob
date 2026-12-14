@@ -60,8 +60,8 @@ See **expansion/README.md**. 6,000-stud world, 8 ranches with five tiers (Starte
 | Expansion phase | Scope | Status |
 |---|---|---|
 | 1 | World scale, terrain, ranch tiers and habitats, biome decor, waterfalls, caves (place v57) | Done |
-| 2 | Roads, trails, bridges, tunnels, passes | Next |
-| 3 | Blob Exchange, valuation, selling UI, locks, daily contracts, economy | To do |
+| 2 | Roads, trails, bridges, tunnels, passes (place v59) | Done |
+| 3 | Blob Exchange, valuation, selling UI, locks, daily contracts, economy | Next |
 | 4 | Blob Buggy | To do |
 | 5 | Hoverbike | To do |
 | 6 | Blob Motors, vehicle upgrades, colours, garage, saving | To do |

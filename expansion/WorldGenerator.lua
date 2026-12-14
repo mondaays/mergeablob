@@ -293,7 +293,9 @@ end
 
 -- Rebuilds all terrain, one strip of CHUNK columns at a time. Yields;
 -- prints progress and sets workspace attribute "WorldGenProgress" (0-100).
-function WorldGenerator.Generate()
+-- Generates the whole island, or only the columns inside `bounds` (studs,
+-- world X/Z) without clearing the rest: used to repair a small area.
+function WorldGenerator.Generate(bounds: { MinX: number, MinZ: number, MaxX: number, MaxZ: number }?)
 	local terrain = workspace.Terrain
 	local half = WorldConfig.OceanRadius
 	local x0, z0 = -half, -half
@@ -302,8 +304,15 @@ function WorldGenerator.Generate()
 	local sea = WorldConfig.SeaLevel
 	local started = os.clock()
 	local CHUNK = 48
-
-	terrain:Clear()
+	local iFirst, iLast, jFirst, jLast = 1, n, 1, n
+	if bounds then
+		iFirst = math.max(1, math.floor((bounds.MinX - x0) / CELL) + 1)
+		iLast = math.min(n, math.ceil((bounds.MaxX - x0) / CELL))
+		jFirst = math.max(1, math.floor((bounds.MinZ - z0) / CELL) + 1)
+		jLast = math.min(n, math.ceil((bounds.MaxZ - z0) / CELL))
+	else
+		terrain:Clear()
+	end
 	WorldGenerator.ApplyColors()
 	print(TAG, string.format("Generating %d x %d columns in strips of %d...", n, n, CHUNK))
 
@@ -317,14 +326,14 @@ function WorldGenerator.Generate()
 	end
 
 	local written = 0
-	for ci = 1, n, CHUNK do
-		local ni = math.min(CHUNK, n - ci + 1)
+	for ci = iFirst, iLast, CHUNK do
+		local ni = math.min(CHUNK, iLast - ci + 1)
 		-- sample this strip plus a one-column border (for slopes)
 		local heights, info = {}, {}
 		for i = ci - 1, ci + ni do
 			local hrow, irow = table.create(n + 2), table.create(n + 2)
 			local x = x0 + CELL * (i - 1) + CELL / 2
-			for j = 0, n + 1 do
+			for j = jFirst - 1, jLast + 1 do
 				local z = z0 + CELL * (j - 1) + CELL / 2
 				local c = WorldGenerator.Sample(x, z)
 				hrow[j] = c.Height
@@ -361,8 +370,8 @@ function WorldGenerator.Generate()
 			return b.Ground, b.Cliff
 		end
 
-		for cj = 1, n, CHUNK do
-			local nj = math.min(CHUNK, n - cj + 1)
+		for cj = jFirst, jLast, CHUNK do
+			local nj = math.min(CHUNK, jLast - cj + 1)
 			local top = sea
 			for i = ci, ci + ni - 1 do
 				local hr, ir = heights[i], info[i]

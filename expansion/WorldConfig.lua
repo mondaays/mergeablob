@@ -121,6 +121,7 @@ WorldConfig.MaterialColors = {
 	[Enum.Material.CrackedLava] = Color3.fromRGB(255, 110, 30),
 	[Enum.Material.Rock] = Color3.fromRGB(128, 118, 104),
 	[Enum.Material.Ground] = Color3.fromRGB(206, 170, 112),
+	[Enum.Material.Asphalt] = Color3.fromRGB(236, 220, 188), -- main roads (RoadBuilder)
 }
 WorldConfig.WaterColor = Color3.fromRGB(40, 200, 210)
 

@@ -73,3 +73,7 @@ World expansion (Phase 1)
 64. Added 5 waterfalls (where each river starts), a crystal cave in every biome and 10 forest groves in the outer meadow. They're placeholder art like everything else.
 65. Wild blobs never spawn inside a ranch.
 66. The world map now covers the whole bigger island. Old map exploration progress is kept but lines up with the new, bigger grid, so a few squares may show as explored in the wrong place.
+67. Road network: a cream ring road round the hub, one main road from the ring into each of the 7 locked biomes, a big loop road round the outer meadow, a loop inside each biome and dirt trails to each cave. Ranches connect to the ring by short wide roads.
+68. Roads and trails never cut through the ridges between biomes, so nobody (or their vehicle later) can skip a locked gate.
+69. Bridges and tunnels are placed automatically wherever a road meets water or a steep hill (9 bridges, 22 tunnels right now). Steep mountain sections get guard rails.
+70. Roads are painted into the terrain itself (not parts), which keeps the part count down for streaming later.
