@@ -156,14 +156,23 @@ local function findSpot(biomeId: string): Vector3?
 	local reach = layout.Radius * 1.5
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { workspace.Terrain }
+	-- scenery counts too, so blobs never spawn inside a tree or a landmark
+	local map = workspace:FindFirstChild("Map")
+	local blockers: { Instance } = { workspace.Terrain }
+	for _, name in { "BiomeDecor", "Meadows" } do
+		local f = map and map:FindFirstChild(name)
+		if f then
+			table.insert(blockers, f)
+		end
+	end
+	params.FilterDescendantsInstances = blockers
 	for _ = 1, 40 do
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = reach * math.sqrt(rng:NextNumber())
 		local x, z = centre.X + math.cos(angle) * dist, centre.Y + math.sin(angle) * dist
 		if WorldConfig.GetBiomeAt(x, z) == biomeId then
 			local hit = workspace:Raycast(Vector3.new(x, 600, z), Vector3.new(0, -800, 0), params)
-			if hit and hit.Material ~= Enum.Material.Water and hit.Normal.Y >= MIN_UP and hit.Position.Y > WorldConfig.SeaLevel + 0.5 then
+			if hit and hit.Instance == workspace.Terrain and hit.Material ~= Enum.Material.Water and hit.Normal.Y >= MIN_UP and hit.Position.Y > WorldConfig.SeaLevel + 0.5 then
 				local pos = hit.Position
 				if isOpen(area, pos) then
 					return pos

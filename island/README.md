@@ -6,7 +6,7 @@ The person's open-world island brief, built in sub-steps. Phase 9 (Index UI) is 
 |---|---|---|
 | 1 | Island terrain, coastline, elevation and biome layout | Installed and Play-tested (place v20) |
 | 2 | Blob Meadows and the player sanctuaries | Installed and Play-tested (place v22) |
-| 3 | Natural pathways and remaining biome terrain | Paths and base terrain done in step 1; landmarks next |
+| 3 | Natural pathways and remaining biome terrain | Installed (place v24): landmarks + scenery in all 7 biomes |
 | 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Not started (temporary seal gates in place) |
 | 5 | Biome-specific wild blob spawning | Spawning already uses the new terrain; spawn points/nests next |
 | 6 | Decoration, lighting and sound | Not started |
@@ -52,3 +52,18 @@ Studio caches required modules in the command bar: after editing a module, repla
 
 ## Fusion fix: mutations carry over (fusionfix/FusionService.lua)
 A fused blob keeps the best mutation of its two parents. The fusion roll can upgrade it, never downgrade it (Shiny + Normal is always at least Shiny).
+
+## Step 3: biome landmarks and scenery (place v24)
+BiomeBuilder (ServerStorage.WorldTools) dresses each outer biome with a landmark at its centre and themed scenery, keeping paths, gates, beaches and water clear. Output: Workspace.Map.BiomeDecor.<BiomeId>, about 3,650 parts in all.
+
+| Biome | Landmark | Scenery |
+|---|---|---|
+| Fruit Paradise | The Great Fruit Tree | fruit trees, giant fruit, fruit crates |
+| Wild Jungle | Temple of the Ancients | tall jungle trees with vines, ferns, bushes, mossy ruins |
+| Coral Coast | Coral Lighthouse | palms, coral, shells, starfish |
+| Ember Valley | The Ember Forge + lava glow and smoke in the volcano crater | basalt pillars, obsidian spikes, lava rocks, dead trees |
+| Frozen Highlands | The Frost Spire | snowy pines, ice crystals, snowmen |
+| Candy Kingdom | Gingerbread Castle | lollipops, candy canes, gumdrops, chocolate |
+| Cosmic Peaks | Star Observatory | crystal clusters, floating rocks, star orbs |
+
+WildBlobService now treats scenery as a blocker, so wild blobs never spawn inside trees or landmarks.
