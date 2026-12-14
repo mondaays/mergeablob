@@ -10,7 +10,7 @@ The person's open-world island brief, built in sub-steps. Phase 9 (Index UI) is 
 | 4 | Secure biome unlocking (natural barriers, unlock screen) and saving | Installed and Play-tested (place v26) |
 | 5 | Biome-specific wild blob spawning | Installed and tested (place v27): nests + hidden spots |
 | 6 | Decoration, lighting and sound | Installed (place v28); ambient sound ids still to choose |
-| 7 | World map, secrets and fast travel | Not started |
+| 7 | World map, secrets and fast travel | Map, fog of war and fast travel installed (place v30); secrets (chests, shrines, caves) move to Ranch Phase 8 |
 | 8 | Performance and multiplayer testing | Not started |
 
 ## Step 1: what was built
@@ -80,3 +80,8 @@ WildBlobService now treats scenery as a blocker, so wild blobs never spawn insid
 
 ## Step 6: biome lighting and ambience (place v28)
 EnvironmentController (client) tweens Lighting, Atmosphere and a BiomeColor colour correction to each biome's mood over 3 s when you enter it (warm gold in Fruit Paradise, humid green Jungle, turquoise Coral Coast, smoky orange Ember Valley, icy blue Frozen Highlands, pastel Candy Kingdom, violet Cosmic Peaks). A camera-following emitter adds light particles (snow, embers, sparkles, fireflies, petals, sprinkles, bubbles). Weather events keep control of lighting while they run. Ambient loops: paste Creator Store audio ids into SOUND_IDS at the top of the module.
+
+## Step 7: world map and fast travel (place v30)
+- WorldMapController (client): press M or the map button (bottom left) for the island map: biome colours, paths, fog of war, your position and facing, other players, biome labels with lock and price. Tap an unlocked biome to fast travel; Home button goes to your plot.
+- FastTravelService (server): validates the destination (known, unlocked, alive, 8 s cooldown) and lands you 40 studs in front of the biome's landmark. Discovery is a 64x64 grid (150-stud reveal radius) saved by DataService as MapDiscovery (hex string).
+- Secrets (treasure chests, shrines, hidden caves, Titan Blobs) are now part of the Ranching plan, Phase 8.

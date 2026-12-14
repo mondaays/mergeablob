@@ -25,6 +25,7 @@ local UpgradeService = require(Services:WaitForChild("UpgradeService"))
 local BiomeService = require(Services:WaitForChild("BiomeService"))
 local WeatherService = require(Services:WaitForChild("WeatherService"))
 local LeaderboardService = require(Services:WaitForChild("LeaderboardService"))
+local FastTravelService = require(Services:WaitForChild("FastTravelService"))
 local DataService = require(Services:WaitForChild("DataService"))
 local NurseryModule = Services:FindFirstChild("NurseryService") -- optional (written separately)
 local NurseryService = if NurseryModule then require(NurseryModule) else nil
@@ -51,6 +52,7 @@ BiomeService.Init()
 WildBlobService.Init()
 UpgradeService.Init()
 FusionService.Init()
+FastTravelService.Init()
 WeatherService.Init()
 if NurseryService then
 	NurseryService.Init()
@@ -80,6 +82,7 @@ local function onPlayerAdded(player: Player)
 	BiomeService.InitPlayer(player, saved.Biomes)
 	DiscoveryService.InitPlayer(player, saved.Discoveries) -- before blobs, so restoring them stays silent
 	FusionService.InitPlayer(player, saved.FusionHistory)
+	FastTravelService.InitPlayer(player, saved.MapDiscovery)
 	if NurseryService then
 		NurseryService.InitPlayer(player, saved.Nursery)
 	end
@@ -121,6 +124,7 @@ local function onPlayerRemoving(player: Player)
 	BackpackService.ClearPlayer(player)
 	BiomeService.ClearPlayer(player)
 	FusionService.ClearPlayer(player)
+	FastTravelService.ClearPlayer(player)
 	PlotService.ReleasePlot(player)
 end
 
@@ -138,6 +142,7 @@ BackpackService.Start()
 BiomeService.Start()
 WeatherService.Start()
 LeaderboardService.Start()
+FastTravelService.Start()
 
 print(
 	TAG,
