@@ -27,6 +27,7 @@ local BackpackService = require(Services:WaitForChild("BackpackService"))
 local DiscoveryService = require(Services:WaitForChild("DiscoveryService"))
 local BiomeService = require(Services:WaitForChild("BiomeService"))
 local WeatherService = require(Services:WaitForChild("WeatherService"))
+local SpawnRegionService = require(Services:WaitForChild("SpawnRegionService"))
 
 local WildBlobService = {}
 
@@ -117,6 +118,7 @@ function WildBlobService.Init()
 			areas[biome.Id] = { Main = false, Circles = decorationCircles(model and model:FindFirstChild("Decorations")) }
 		end
 	end
+	SpawnRegionService.Init()
 end
 
 local function isOpen(area: Area, pos: Vector3): boolean
@@ -143,7 +145,8 @@ local function isOpen(area: Area, pos: Vector3): boolean
 	return true
 end
 
-local function findSpot(biomeId: string): Vector3?
+-- A spot in the biome; with a region (nest or hidden spot), near it first
+local function findSpot(biomeId: string, region: SpawnRegionService.Region?): Vector3?
 	local area = areas[biomeId]
 	if not area then
 		return nil
@@ -166,10 +169,14 @@ local function findSpot(biomeId: string): Vector3?
 		end
 	end
 	params.FilterDescendantsInstances = blockers
-	for _ = 1, 40 do
+	for attempt = 1, 40 do
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = reach * math.sqrt(rng:NextNumber())
 		local x, z = centre.X + math.cos(angle) * dist, centre.Y + math.sin(angle) * dist
+		if region and attempt <= 15 then
+			local p = SpawnRegionService.RandomPoint(region)
+			x, z = p.X, p.Y
+		end
 		if WorldConfig.GetBiomeAt(x, z) == biomeId then
 			local hit = workspace:Raycast(Vector3.new(x, 600, z), Vector3.new(0, -800, 0), params)
 			if hit and hit.Instance == workspace.Terrain and hit.Material ~= Enum.Material.Water and hit.Normal.Y >= MIN_UP and hit.Position.Y > WorldConfig.SeaLevel + 0.5 then
@@ -286,12 +293,15 @@ end
 -- speciesId is given). Returns the model, or nil if no open spot was found.
 function WildBlobService.SpawnOne(speciesId: string?, biomeId: string?): Model?
 	local biome = biomeId or (speciesId and BiomeConfig.GetBiomeOf(speciesId)) or BiomeConfig.Start
-	local chosen = speciesId or SpawnConfig.RollSpecies(rng, biome, WeatherService.GetSpawnMultiplier)
+	-- Nests and hidden spots favour rarer blobs (SpawnRegionService)
+	local region = if speciesId then nil else SpawnRegionService.Pick(biome)
+	local weight = if region then SpawnRegionService.Weight(region, WeatherService.GetSpawnMultiplier) else WeatherService.GetSpawnMultiplier
+	local chosen = speciesId or SpawnConfig.RollSpecies(rng, biome, weight)
 	if not chosen then
 		return nil
 	end
 	local data = RecipeBook.GetSpecies(chosen)
-	local spot = findSpot(biome)
+	local spot = findSpot(biome, region)
 	if not data or not spot then
 		return nil
 	end
@@ -302,6 +312,7 @@ function WildBlobService.SpawnOne(speciesId: string?, biomeId: string?): Model?
 	model:SetAttribute("Wild", true)
 	model:SetAttribute("Biome", biome)
 	model:SetAttribute("Rarity", data.Rarity)
+	model:SetAttribute("SpawnRegion", if region then region.Kind else nil)
 	local base = CFrame.new(spot + Vector3.new(0, BlobModelGenerator.GetHalfHeight(chosen), 0))
 		* CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
 	model:PivotTo(base)
