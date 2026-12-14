@@ -1,0 +1,176 @@
+-- BlobService (ModuleScript)
+-- Location: ServerScriptService > Server > Services > BlobService
+-- The server's list of every player's blobs, and the code that puts blob
+-- models on (and takes them off) plot slots. Only the server changes blobs.
+
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BlobConfig = require(Shared:WaitForChild("BlobConfig"))
+local MutationConfig = require(Shared:WaitForChild("MutationConfig"))
+local BlobModelGenerator = require(Shared:WaitForChild("Modules"):WaitForChild("BlobModelGenerator"))
+
+local PlotService = require(script.Parent:WaitForChild("PlotService"))
+
+export type BlobRecord = {
+	Id: string,
+	Level: number,
+	Mutation: string,
+	SlotIndex: number,
+	Model: Model?,
+}
+
+local BlobService = {}
+
+local blobsByPlayer: { [Player]: { [number]: BlobRecord } } = {}
+
+local function getList(player: Player): { [number]: BlobRecord }
+	local list = blobsByPlayer[player]
+	if not list then
+		list = {}
+		blobsByPlayer[player] = list
+	end
+	return list
+end
+
+-- True when the slot exists, is unlocked and has no blob on it.
+function BlobService.IsSlotFree(player: Player, slotIndex: number): boolean
+	local plot = PlotService.GetPlot(player)
+	if not plot or type(slotIndex) ~= "number" then
+		return false
+	end
+	local slot = PlotService.GetSlot(plot, slotIndex)
+	return slot ~= nil and slot:GetAttribute("Unlocked") == true and getList(player)[slotIndex] == nil
+end
+
+-- Lowest-numbered free slot, or nil when the plot is full.
+function BlobService.GetFreeSlotIndex(player: Player): number?
+	local plot = PlotService.GetPlot(player)
+	if not plot then
+		return nil
+	end
+	local maxSlots = plot:GetAttribute("MaxCapacity") or 64
+	for index = 1, maxSlots do
+		if BlobService.IsSlotFree(player, index) then
+			return index
+		end
+	end
+	return nil
+end
+
+-- Builds the model for a record and places it on its slot.
+local function placeModel(player: Player, record: BlobRecord): Model?
+	local plot = PlotService.GetPlot(player)
+	local slot = plot and PlotService.GetSlot(plot, record.SlotIndex)
+	if not (plot and slot) then
+		return nil
+	end
+
+	local model = BlobModelGenerator.Build(record.Level, record.Mutation)
+	model.Name = "Blob_" .. record.SlotIndex
+	model:SetAttribute("BlobId", record.Id)
+	model:SetAttribute("SlotIndex", record.SlotIndex)
+	model:SetAttribute("OwnerUserId", player.UserId)
+
+	-- Sit on top of the slot, facing the same way as the plot (towards the map centre)
+	local rotation = plot:GetPivot().Rotation
+	local height = BlobModelGenerator.GetHalfHeight(record.Level)
+	local base = CFrame.new(slot.Position + Vector3.new(0, slot.Size.X / 2 + height, 0)) * rotation
+	model:PivotTo(base)
+	model:SetAttribute("BaseCFrame", base) -- the client bounces the blob around this point
+
+	model.Parent = plot:FindFirstChild("Blobs") or plot
+	slot:SetAttribute("Occupied", true)
+	slot:SetAttribute("BlobId", record.Id)
+	return model
+end
+
+-- Creates a blob for a player. If slotIndex is nil the first free slot is used.
+-- Returns the new record, or nil and a reason.
+function BlobService.SpawnBlob(player: Player, level: number, mutation: string?, slotIndex: number?): (BlobRecord?, string?)
+	if not BlobConfig.IsValidLevel(level) then
+		return nil, "Invalid level"
+	end
+	if not PlotService.GetPlot(player) then
+		return nil, "No plot"
+	end
+	local index = slotIndex or BlobService.GetFreeSlotIndex(player)
+	if not index then
+		return nil, "Plot is full"
+	end
+	if not BlobService.IsSlotFree(player, index) then
+		return nil, "Slot is not free"
+	end
+
+	local record: BlobRecord = {
+		Id = HttpService:GenerateGUID(false),
+		Level = level,
+		Mutation = if MutationConfig.IsValid(mutation) then mutation :: string else MutationConfig.Default,
+		SlotIndex = index,
+		Model = nil,
+	}
+	getList(player)[index] = record -- claim the slot before building, so two calls cannot share it
+	record.Model = placeModel(player, record)
+	return record, nil
+end
+
+-- Removes the blob on a slot. Returns the removed record, or nil.
+function BlobService.RemoveBlob(player: Player, slotIndex: number): BlobRecord?
+	local list = getList(player)
+	local record = list[slotIndex]
+	if not record then
+		return nil
+	end
+	list[slotIndex] = nil
+	if record.Model then
+		record.Model:Destroy()
+		record.Model = nil
+	end
+	local plot = PlotService.GetPlot(player)
+	local slot = plot and PlotService.GetSlot(plot, slotIndex)
+	if slot then
+		slot:SetAttribute("Occupied", false)
+		slot:SetAttribute("BlobId", nil)
+	end
+	return record
+end
+
+function BlobService.GetBlob(player: Player, slotIndex: number): BlobRecord?
+	return getList(player)[slotIndex]
+end
+
+-- All of a player's blobs, keyed by slot index. Do not change the table directly.
+function BlobService.GetBlobs(player: Player): { [number]: BlobRecord }
+	return getList(player)
+end
+
+function BlobService.CountBlobs(player: Player): number
+	local count = 0
+	for _ in getList(player) do
+		count += 1
+	end
+	return count
+end
+
+-- Plain data for saving (Phase 5): { {Level=, Mutation=, SlotIndex=}, ... }
+function BlobService.Serialize(player: Player): { { Level: number, Mutation: string, SlotIndex: number } }
+	local out = {}
+	for _, record in getList(player) do
+		table.insert(out, { Level = record.Level, Mutation = record.Mutation, SlotIndex = record.SlotIndex })
+	end
+	return out
+end
+
+-- Removes every blob a player owns (when they leave).
+function BlobService.ClearPlayer(player: Player)
+	local list = blobsByPlayer[player]
+	if list then
+		for slotIndex in list do
+			BlobService.RemoveBlob(player, slotIndex)
+		end
+	end
+	blobsByPlayer[player] = nil
+end
+
+return BlobService
