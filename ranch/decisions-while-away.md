@@ -33,3 +33,7 @@
 28. Fused blobs keep 25% of both parents' XP, capped at Lv 10 (as planned in Phase 1). Gem Fusion uses only the blob's XP.
 29. Nursery breeding now also costs food of the species' diet (Common 2 up to Divine 25), on top of the cash cost.
 30. Nursery babies copy their parent's mutation only 30% of the time, and only up to Rainbow. Glitched and rarer mutations are never copied, so they can't be farmed.
+31. Every biome has wild food plants (6 in Meadows around the sanctuary, 8 in each other biome, 62 total). Hold E to forage 2-4 of that biome's foods; each plant regrows for you after 2 minutes. Plants in locked biomes can't be used.
+32. Each biome has one resource that drops 20% of the time when foraging (Lucky Clover, Sun Pollen, Jungle Vine, Pearl, Magma Shard, Frost Crystal, Sugar Gem, Stardust Core). They're saved and will be used for crafting in Phase 9.
+33. The 📖 Index button opens the Blob Encyclopaedia: tabs for all 8 categories plus Hybrids and Advanced, search (only finds species you've discovered, so no spoilers), diet, favourite food, habitat, gem, mutations found and the recipe for hybrids. Undiscovered wild species say which biome they live in.
+34. Index milestone rewards at 10, 25, 50, 100, 200, 400, 700, 1,000, 1,500 and all 2,096 species: cash, food, free recipe hints and permanent income boosts (+52% in total). A red "!" shows on the 📖 button when one is ready. Your account has the 10-species reward waiting to claim.
