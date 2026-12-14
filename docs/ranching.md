@@ -79,7 +79,7 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 |---|---|---|---|
 | 1 | Inspect and preserve existing systems | This audit and the migration plan | Done |
 | 2 | Living blobs and ranch habitats | SpeciesConfig (diet, habitat, behaviour, gem, ability for all 64; hybrids inherit), HabitatConfig, RanchService (4 pens of 16, habitat change, auto-sort, RanchAction remote), BlobBehaviourService (energy, sleep, happiness from comfort), client BlobAnimator (wander, hop/glide/float, blink, sleep), RanchController panel, DataService v2. Installed and tested, place v33 | Done |
-| 3 | Blob Blaster and inventory tanks | CaptureService, InventoryService, Blob Blaster tool (suction and fire, desktop and mobile buttons), tank capacity and range upgrades, prompt fallback | |
+| 3 | Blob Blaster and inventory tanks | CaptureService (BlobBlaster tool, BlasterSuck/BlasterFire/BlasterUnload remotes, server range checks), BlasterConfig, BlasterController (hold to suck, F/FIRE to shoot into the aimed pen, mobile buttons), BackpackService as the tank, upgrades renamed. Installed and tested, place v35 | Done |
 | 4 | Food, feeding, Blob Gems and the economy | FoodConfig, food gardens, FeedingService (cooldowns, favourite food gives double gems), GemService, gem sell point, EconomyService (70/15/15 targets) | |
 | 5 | Fusion methods | Traditional (existing), Gem Fusion (research unlock), Advanced and Gen 6, mystery silhouettes, recipe hints, discovery animation | |
 | 6 | Mutations, mastery and Nursery | MasteryService (levels 1-50, production bonus, cosmetics), mutation overlays, Nursery food costs and duplication limits | |
@@ -95,3 +95,10 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 - Behaviour: server sets State/Happiness/Energy/Fullness/Comfort attributes every 5 s (only on change); each client animates wandering in the pen. Fullness decay and care-to-income are off until Phase 4 (HabitatConfig.Care flags).
 - Save v2: blobs carry `Care {Fullness, Happiness, Energy, XP, Level}`; player has `Ranch {Pens}`. v1 saves migrate to one Standard pen. Tested save, rejoin and restore.
 - New hooks: `BlobService.PickSlot`, `BlobService.SetCare`, `BlobService.Relocate(player, {from=to})`.
+
+## Phase 3 notes (done 14 Dec, place v35)
+- Code: `ranch/phase3/`. Screens: `ranch/screens/phase3-*.jpg`.
+- Tank = BackpackService (FIFO, saved). `AUTO_UNLOAD = false`. Player attribute `TankNext` shows the next blob.
+- Blaster reach = CollectRange x 2.5 (BlasterConfig). Server allows +10 studs slack and rate-limits suck/fire.
+- Fire needs the player on their own plot; the blob goes into the aimed pen if open with room, else RanchService.PickSlot. Model attribute `SpawnAt` tells clients where it landed.
+- WildBlobService.Capture(player, model, maxDistance) wraps the old collect checks (biome unlocked, tank full, rare cooldown).

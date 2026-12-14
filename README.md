@@ -42,8 +42,8 @@ The person's 14 Dec brief makes ranching the main loop: Explore, Capture (Blob B
 |---|---|---|
 | 1 | Inspect and preserve existing systems (audit, recipe audit, v2 save plan) | Done |
 | 2 | Living blobs and ranch habitats (4 pens, 5 habitats, roaming, care stats, save v2; place v33) | Done |
-| 3 | Blob Blaster and inventory tanks | Next |
-| 4 | Food, feeding, Blob Gems, combined economy | Not started |
+| 3 | Blob Blaster and inventory tanks (suck, fire into pens, tank; place v35) | Done |
+| 4 | Food, feeding, Blob Gems, combined economy | Next |
 | 5 | Traditional, Gem and Advanced fusion | Not started |
 | 6 | Mutations, mastery, Nursery | Not started |
 | 7 | Island ecosystems, encyclopaedia | Not started |
