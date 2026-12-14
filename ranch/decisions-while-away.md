@@ -37,3 +37,8 @@
 32. Each biome has one resource that drops 20% of the time when foraging (Lucky Clover, Sun Pollen, Jungle Vine, Pearl, Magma Shard, Frost Crystal, Sugar Gem, Stardust Core). They're saved and will be used for crafting in Phase 9.
 33. The 📖 Index button opens the Blob Encyclopaedia: tabs for all 8 categories plus Hybrids and Advanced, search (only finds species you've discovered, so no spoilers), diet, favourite food, habitat, gem, mutations found and the recipe for hybrids. Undiscovered wild species say which biome they live in.
 34. Index milestone rewards at 10, 25, 50, 100, 200, 400, 700, 1,000, 1,500 and all 2,096 species: cash, food, free recipe hints and permanent income boosts (+52% in total). A red "!" shows on the 📖 button when one is ready. Your account has the 10-species reward waiting to claim.
+35. Every biome has a sleeping Titan Blob (Meadows bear, Fruit pineapple, Jungle tiger, Coral octopus, Ember dragon, Frozen crystal, Candy candy, Cosmic galaxy). Feed it 20 x the biome's tier in food to wake it: a big cash reward, 5 resources and a permanent +3% gems per awake Titan.
+36. Treasure chests sit at the hidden spots in each biome. Each player can open each one once (cash, food, resources).
+37. Each biome has a shrine: pray for a 10-minute x1.5 gem blessing, once an hour, stacking up to 30 minutes.
+38. During weather events a glowing Weather Crystal appears at a random nest; grabbing it gives 3 resources and a free recipe hint.
+39. Caves and puzzles weren't built as new terrain yet; hidden chests stand in for them. Titan models are placeholder balls like the other blobs.

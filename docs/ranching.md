@@ -84,7 +84,7 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 | 5 | Fusion methods | Traditional (existing), Gem Fusion (research unlock), Advanced and Gen 6, mystery silhouettes, recipe hints, discovery animation | Done (place v39) |
 | 6 | Mutations, mastery and Nursery | MasteryService (levels 1-50, production bonus, cosmetics), mutation overlays, Nursery food costs and duplication limits | Done (place v40) |
 | 7 | Island ecosystems | Biome food sources and resources, encyclopaedia Index, milestone rewards | Done (place v42) |
-| 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | |
+| 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | Done |
 | 9 | Automation and crafting | Auto feeders, gem collectors, silos, auto-sell, equipment upgrades, crafting | |
 | 10 | Migration, multiplayer, balance and mobile | Full v1 → v2 save tests, 8-player test, economy tuning, mobile performance | |
 
@@ -134,3 +134,12 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 - EcosystemConfig + EcosystemService: plants in `Map.Ecosystem` (fixed seed per biome, terrain raycast, not water, slope ok), ForagePrompt (E, 0.5 s), per-player 120 s cooldown, resources saved as `Ecosystem {Resources}`; `AddResource`/`SpendResource` for Phase 9; `OnForage` hook for quests.
 - IndexConfig + IndexService (remote `IndexAction`, saved `Index {Claimed}`), attributes `IndexBoost` (IncomeService multiplies) and `IndexRewardsReady`. ResearchService gained `FreeHints` (saved) and `AddFreeHints`.
 - IndexController: 📖 at (0,12,1,-288), panel 720x520 with UIScale, 60 rows per page.
+
+## Phase 8 notes (place v43)
+
+- ExplorationConfig (Shared) + ExplorationService build Map.Exploration: one Titan and one Shrine per biome, a chest at every Hidden spawn region, and a Weather Crystal at a random nest while a weather event runs.
+- Titans: feed 20 x tier food (5 per press). Waking one gives cash (2K ... 30M), 5 resources and +3% gems for every awake Titan (saved, permanent).
+- Chests open once per player: cash (500 ... 6M), 5 food, 1-2 resources. Shrines: 10-minute x1.5 gem blessing, 1 hour cooldown, stacking up to 30 minutes.
+- Weather crystals: 3 resources + 1 free recipe hint. Locked biomes refuse everything except Meadows.
+- Saved as Exploration {Titans, Chests, Shrines, BlessingUntil}. FeedingService.TakeFood added; gem output x ExplorationConfig.GemMultiplier(player).
+- Caves and puzzles are not separate geometry yet: chests in hidden spots stand in. Titan models are placeholders.

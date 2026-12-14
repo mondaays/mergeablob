@@ -47,7 +47,7 @@ The person's 14 Dec brief makes ranching the main loop: Explore, Capture (Blob B
 | 5 | Traditional, Gem and Advanced fusion, Gen 6, research (place v39) | Done |
 | 6 | Mutations, mastery, Nursery (place v40) | Done |
 | 7 | Island ecosystems, encyclopaedia, Index rewards (place v42) | Done |
-| 8 | Titan Blobs, exploration rewards | Next |
+| 8 | Titan Blobs, exploration rewards | Done |
 | 9 | Automation, equipment, crafting | Not started |
 | 10 | Migration, multiplayer, balance, mobile | Not started |
 
