@@ -27,3 +27,9 @@
 22. 💡 Hints cost cash by the picked blob's generation ($500 for wild up to $500K for Gen 6) and point to a partner you've already found when possible. Hints are saved in the Research list.
 23. The fusion preview shows a small silhouette: black with "?" for an undiscovered result, coloured once you know it.
 24. The big NEW DISCOVERY animation plays for new hybrids and new Epic-or-rarer wild species only (common catches just get the usual banner). Tap to skip.
+25. Mutations now count in full for gems, but only a quarter of the bonus counts for passive income, capped at x6 (Shiny x1.25, Rainbow x2.75, Divine x6). This lowers passive income for players who already own big mutations, on purpose, so gems stay the main income.
+26. Mastery: every meal gives 10 XP (20 with favourite food). Levels 1-50; Lv 10 takes about 80 meals, Lv 50 about 4,000. Each level gives +2% gems per meal and +1% passive income (Lv 50: x1.98 gems, x1.49 income).
+27. Mastery badge sits on the blob's name tag: ⭐ from Lv 2, 🌟 from 10, 💫 from 25, 👑 at 50 (e.g. "Fox Blob ⭐6").
+28. Fused blobs keep 25% of both parents' XP, capped at Lv 10 (as planned in Phase 1). Gem Fusion uses only the blob's XP.
+29. Nursery breeding now also costs food of the species' diet (Common 2 up to Divine 25), on top of the cash cost.
+30. Nursery babies copy their parent's mutation only 30% of the time, and only up to Rainbow. Glitched and rarer mutations are never copied, so they can't be farmed.

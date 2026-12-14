@@ -82,7 +82,7 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 | 3 | Blob Blaster and inventory tanks | CaptureService (BlobBlaster tool, BlasterSuck/BlasterFire/BlasterUnload remotes, server range checks), BlasterConfig, BlasterController (hold to suck, F/FIRE to shoot into the aimed pen, mobile buttons), BackpackService as the tank, upgrades renamed. Installed and tested, place v35 | Done |
 | 4 | Food, feeding, Blob Gems and the economy | FoodConfig, food gardens, FeedingService (cooldowns, favourite food gives double gems), GemService, gem sell point, EconomyService (70/15/15 targets) | Done (place v37) |
 | 5 | Fusion methods | Traditional (existing), Gem Fusion (research unlock), Advanced and Gen 6, mystery silhouettes, recipe hints, discovery animation | Done (place v39) |
-| 6 | Mutations, mastery and Nursery | MasteryService (levels 1-50, production bonus, cosmetics), mutation overlays, Nursery food costs and duplication limits | |
+| 6 | Mutations, mastery and Nursery | MasteryService (levels 1-50, production bonus, cosmetics), mutation overlays, Nursery food costs and duplication limits | Done (place v40) |
 | 7 | Island ecosystems | Biome food sources and resources, encyclopaedia Index, milestone rewards | |
 | 8 | Titan Blobs and exploration | TitanService, puzzles, chests, caves, shrines, weather discoveries, saved progress | |
 | 9 | Automation and crafting | Auto feeders, gem collectors, silos, auto-sell, equipment upgrades, crafting | |
@@ -121,3 +121,10 @@ v2 adds the ranch data in `DataService.Migrate` (`if version < 2`):
 - DiscoveryService fires remote `Discovery` (hybrids, Epic+); DiscoveryController plays the animation.
 - FusionController: silhouette, 🔬 Research and 💡 Hint, 💎 Gem Fuse lists.
 - Test note: Studio's mouse tool clicks use viewport coordinates; aim at `WorldToScreenPoint` to pick blobs.
+
+## Phase 6 notes (done 14 Dec, place v40)
+- Code: `ranch/phase6/`. Screen: `ranch/screens/phase6-mastery.jpg`.
+- MasteryConfig + MasteryService: XP per meal via `FeedingService.OnMeal` (chained), levels 1-50 from cumulative `XPForLevel`, badge on `NameLabel` (base text kept in its `BaseName` attribute), model attribute `Level`. `Legacy()` called from FusionService.Fuse/GemFuse.
+- MutationConfig.GetIncomeMultiplier (IncomeShare 0.25, IncomeCap 6) used by IncomeService.GetBlobIncome; gems still use GetMultiplier x MasteryConfig.GemMultiplier.
+- FeedingService.CountDiet / TakeDietFood. NurseryConfig.FoodCost, InheritChance 0.3, MaxInheritMultiplier 8. Nursery entries save `Mutation`.
+- "Mutation overlays" (visual) are left for the art pass; the mutation tag line already shows on each blob.

@@ -45,8 +45,8 @@ The person's 14 Dec brief makes ranching the main loop: Explore, Capture (Blob B
 | 3 | Blob Blaster and inventory tanks (suck, fire into pens, tank; place v35) | Done |
 | 4 | Food, feeding, Blob Gems, combined economy (place v37) | Done |
 | 5 | Traditional, Gem and Advanced fusion, Gen 6, research (place v39) | Done |
-| 6 | Mutations, mastery, Nursery | Next |
-| 7 | Island ecosystems, encyclopaedia | Not started |
+| 6 | Mutations, mastery, Nursery (place v40) | Done |
+| 7 | Island ecosystems, encyclopaedia | Next |
 | 8 | Titan Blobs, exploration rewards | Not started |
 | 9 | Automation, equipment, crafting | Not started |
 | 10 | Migration, multiplayer, balance, mobile | Not started |
